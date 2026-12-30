@@ -1,16 +1,30 @@
 # SnapSense AI · 截图制卡
 
+[AnkiWeb 插件页](https://ankiweb.net/shared/info/1513627628) · **安装代码** `1513627628` · [GitHub Releases](https://github.com/wzhulifantastic/SnapSense-AI/releases/latest)
+
+在游戏、影视字幕或网页截图中标出想学的词，提取目标词和原句，直接用已有的 Anki 笔记类型制卡。
+
 Capture words in context from games, videos and web pages. A Windows desktop add-on for Anki with a Chinese interface.
 
 **使用前请留意**　手动制卡无需 AI。识图需要自备支持图片的 OpenAI Chat Completions 服务和相应密钥，第三方可能收费。识图会上传整张标注截图，框选词组不会裁掉周围画面。提问会累计本图全部成功文字问答，轮数越多，可能消耗的 Token 越多。详见[隐私说明](PRIVACY.md)。
 
 ## 安装与升级
 
-支持目标为 Windows 桌面版 Anki 23.10 及以上，要求 Qt 6 和内置 Python 3.10+。最低版本仍待实机验证。推荐使用最新版 Anki，无需 AnkiConnect。暂不支持 macOS、Linux 或移动端。
+仅支持 Windows 桌面版 Anki（Qt 6，内置 Python 3.10+），无需 AnkiConnect。已在 Anki 26.09.4 上实测。插件的设计下限为 23.10，尚未在该版本实测。可通过 AnkiWeb 安装的版本范围以[商店页面](https://ankiweb.net/shared/info/1513627628)为准。
 
-1. 已安装 ShotLex 或早期截图制卡版的用户，请先备份映射、提示词，再禁用或卸载旧版并重启。插件安装在同一 Anki 用户目录下的各档案共用。旧包设置不会自动迁移。
-2. 在「工具 → 插件 → 从文件安装」选择 .ankiaddon，重启后从「工具 → SnapSense AI · 截图制卡」打开。
-3. 本地包标识为 snapsense_ai。切换至 AnkiWeb 数字编号版前，请备份设置并卸载本地版，重启后再安装商店版。请勿同时启用两个渠道的版本。
+> **从本地版或旧版切换到 AnkiWeb** 请先备份字段映射和提示词，卸载本地版（`snapsense_ai`）、ShotLex 或早期截图制卡版，重启 Anki 后再安装。设置不会自动迁移。同一 Anki 用户目录下的各档案共用插件，请勿同时启用两个版本。
+
+### 通过 AnkiWeb 安装（推荐）
+
+1. 在 Anki 中打开「工具 → 插件 → 获取插件」。
+2. 粘贴安装代码 `1513627628`，点击「确定」。
+3. 安装完成后重启 Anki，从「工具 → SnapSense AI · 截图制卡」打开插件。
+
+后续可在「工具 → 插件」中点击「检查更新」。
+
+### 从文件安装
+
+从 [GitHub Releases](https://github.com/wzhulifantastic/SnapSense-AI/releases/latest) 下载以 `.ankiaddon` 结尾的文件。在 Anki 中选择「工具 → 插件 → 从文件安装」，选中该文件并重启 Anki。更新本地版时，下载新版安装包并重复上述操作。
 
 ## 第一次制卡
 
