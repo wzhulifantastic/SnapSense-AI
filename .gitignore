@@ -1,0 +1,15 @@
+dist/
+build/
+__pycache__/
+*.py[cod]
+.env*
+.venv*/
+addon/meta.json
+addon/user_files/
+addon/preview/
+provider.json
+*.ankiaddon
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

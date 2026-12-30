@@ -1,0 +1,8 @@
+{
+  "name": "SnapSense AI · 截图制卡",
+  "package": "snapsense_ai",
+  "conflicts": [
+    "anki_screenshot_learn"
+  ],
+  "min_point_version": 231000
+}
