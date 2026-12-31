@@ -77,7 +77,7 @@ class ScreenshotWindow(QDialog):
         self.setWindowTitle('SnapSense AI · 截图制卡')
         self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
         area = self.screen().availableGeometry()
-        self.resize(min(960, int(area.width()*.9)), min(690, int(area.height()*.85)))
+        self.resize(min(1200, int(area.width()*.9)), min(800, int(area.height()*.85)))
         clear_stale_previews()
         self.backend = NativeBackend()
         self.profile = self.backend.profile()
@@ -122,8 +122,10 @@ class ScreenshotWindow(QDialog):
 
         from string import Template
         page = Template(page).substitute(version=VERSION, profile=escape(self.profile), info=escape(info),
+            providerPath=escape(str(vision.PROFILE)), settingsPath=escape(str(ROOT / 'meta.json')),
             decks=options(decks, prefs.get('deck')), models=options(models, prefs.get('model')))
         library = (ROOT/'markdown-it.min.js').read_text(encoding='utf8')
+        library += '\n;' + (ROOT/'Sortable.min.js').read_text(encoding='utf8')
         self.web.stdHtml('<script>'+library+'\n</script>'+page, default_css=False)
 
     def clear_image(self):
@@ -270,7 +272,7 @@ class ScreenshotWindow(QDialog):
             if not url or not model:
                 raise ValueError('请先在 AI 服务中配置地址和模型。')
             settings = vision.base_url(url),model,key
-            if msg.get('auto'):
+            if kind == 'extract':
                 current = self.backend.mapping(msg['model'])
                 if not current['saved'] or current['mapping'] != msg['mapping'] or msg['deck'] not in self.backend.decks():
                     raise ValueError('请先确认并保存制卡设置。')
@@ -284,7 +286,7 @@ class ScreenshotWindow(QDialog):
             try:
                 result = job.result()
             except Exception:
-                result = dict(error='请求失败，请检查 Anki 网络组件与服务配置。')
+                result = dict(attempted=True, error='请求失败，请检查 Anki 网络组件与服务配置。')
             self.web.eval(f'window.shotReply({seq}, {json.dumps(result)})')
             if self.original is None and self.queue:
                 self.advance()
@@ -302,9 +304,9 @@ class ScreenshotWindow(QDialog):
             action = msg['action']
             if action == 'preferences':
                 base,model,key = vision.load()
-                return dict(base=base, model=model, stored=bool(key), prompts=self.prompts())
+                return dict(base=base, model=model, stored=bool(key), prompts=self.prompts(), defaultRule=vision.JSON_RULE)
             if action == 'resetService':
-                vision.PROFILE.unlink(missing_ok=True)
+                vision.clear_service()
                 return dict(ok=True)
             if action == 'provider':
                 vision.save_service(msg)
@@ -360,7 +362,9 @@ class ScreenshotWindow(QDialog):
         if not settings['saved'] or msg['mapping'] != mapping:
             raise ValueError('请先保存字段设置。')
         jpeg = None
-        if mapping['screenshot'] and self.original is not None:
+        if not self.original or not self.preview or msg.get('url') != f'/_addons/{PACKAGE}/preview/{self.preview.name}':
+            raise ValueError('请先添加当前截图。')
+        if any(row['source'] == 'screenshot' for row in mapping):
             image = self.marked(msg)
             if max(image.width(),image.height()) > 1600:
                 image = image.scaled(1600,1600,Qt.AspectRatioMode.KeepAspectRatio,Qt.TransformationMode.SmoothTransformation)
@@ -369,13 +373,13 @@ class ScreenshotWindow(QDialog):
             if not image.save(buf, 'JPEG', 85):
                 raise ValueError('图片编码失败。')
             jpeg = bytes(buf.data())
-        word, context = msg['word'].strip(), msg['sentence'].strip()
+        values = msg['values']
         collection = mw.col
         ids = []
         def operation(col):
             if col is not collection:
                 raise ValueError('档案已切换，请重新打开。')
-            changes, nid = add_draft(col,deck,model,mapping,word,context,jpeg)
+            changes, nid = add_draft(col,deck,model,mapping,values,jpeg)
             ids.append(str(nid))
             return changes
         def finish(ok, message):

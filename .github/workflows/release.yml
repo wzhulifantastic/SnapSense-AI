@@ -1,0 +1,40 @@
+name: Build release package
+
+on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: '3.12'
+
+      - name: Verify tag and build add-on
+        run: |
+          expected="v$(python -c 'import runpy; print(runpy.run_path("addon/version.py")["VERSION"])')"
+          if [ "$GITHUB_REF_NAME" != "$expected" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match addon/version.py ($expected)"
+            exit 1
+          fi
+          python build.py
+          cd dist
+          sha256sum --check "SnapSense-AI-$expected.sha256"
+
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: SnapSense-AI-${{ github.ref_name }}
+          path: |
+            dist/*.ankiaddon
+            dist/*.sha256
+          if-no-files-found: error

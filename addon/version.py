@@ -1,2 +1,2 @@
 """Shared by the WebView and the release builder."""
-VERSION = '0.1.0'
+VERSION = '0.2.0-dev.3'

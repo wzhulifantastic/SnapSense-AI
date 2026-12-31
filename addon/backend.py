@@ -7,7 +7,7 @@ from aqt import mw
 PACKAGE = __name__.split(".")[0]
 from html import escape
 from datetime import datetime
-from .field_config import mapping_problem, suggest_mapping
+from .field_config import mapping_problem, field_plan, EDITABLE
 
 
 def _name(item):
@@ -66,14 +66,18 @@ class NativeBackend:
         fields = self.fields(model)
         config = mw.addonManager.getConfig(PACKAGE) or {}
         prefs = config.get('profiles', {}).get(self.profile(), {})
-        saved = prefs.get('maps', {}).get(model)
-        return dict(fields=fields, mapping=saved or suggest_mapping(fields), saved=bool(saved))
+        saved = prefs.get('plans', {}).get(model) or prefs.get('maps', {}).get(model)
+        mapping = field_plan(fields, saved)
+        valid = bool(saved) and not mapping_problem(mapping, fields)
+        if isinstance(saved, list):
+            valid = valid and saved == mapping
+        elif saved:
+            valid = valid and all(not name or name in fields for name in saved.values())
+        return dict(fields=fields, mapping=mapping, saved=valid)
 
     def configure(self, deck, model, mapping):
         if deck not in self.decks():
             raise ValueError('请先选择牌组。')
-        if set(mapping) != {'text','context','date','screenshot'}:
-            raise ValueError('请检查映射。')
         if mw.col.decks.by_name(deck).get('dyn'):
             raise ValueError('筛选牌组不能直接添加笔记，请选择普通牌组。')
         issue = mapping_problem(mapping, self.fields(model))
@@ -82,11 +86,11 @@ class NativeBackend:
         config = mw.addonManager.getConfig(PACKAGE) or {}
         prefs = config.setdefault('profiles', {}).setdefault(self.profile(), {})
         prefs.update(deck=deck, model=model)
-        prefs.setdefault('maps', {})[model] = mapping
+        prefs.setdefault('plans', {})[model] = mapping
         mw.addonManager.writeConfig(PACKAGE, config)
 
 
-def add_draft(col, deck, model, mapping, word, context, jpeg):
+def add_draft(col, deck, model, mapping, values, jpeg):
     from hashlib import sha256
     target = col.decks.by_name(deck)
     kind = col.models.by_name(model)
@@ -97,14 +101,21 @@ def add_draft(col, deck, model, mapping, word, context, jpeg):
     issue = mapping_problem(mapping, [field['name'] for field in kind['flds']])
     if issue:
         raise ValueError(issue)
-    if not word or not context:
-        raise ValueError('请补齐目标词和原句。')
     note = col.new_note(kind)
-    note[mapping['text']] = escape(word)
-    note[mapping['context']] = escape(context).replace(chr(10), '<br>')
-    if mapping['date']:
-        note[mapping['date']] = datetime.now().isoformat(timespec='milliseconds')
-    image = mapping['screenshot']
+    image = None
+    has_content = False
+    for row in mapping:
+        name, source = row['name'], row['source']
+        if source in EDITABLE:
+            value = values.get(name, '').strip()
+            has_content |= bool(value)
+            note[name] = escape(value).replace('\n', '<br>')
+        elif source == 'date':
+            note[name] = datetime.now().isoformat(timespec='milliseconds')
+        elif source == 'screenshot':
+            image = name
+    if not image and not has_content:
+        raise ValueError('请至少填写一项学习内容或保存截图。')
     if image:
         if not jpeg:
             raise ValueError('请选择剪贴板图片或关闭保存截图。')

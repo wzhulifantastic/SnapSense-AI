@@ -40,50 +40,39 @@ def suggest_mapping(fields):
     return {'text': text, 'context': context, 'date': None, 'screenshot': None}
 
 
-def suggest_enabled_field(fields, mapping, key, names):
-    used = {mapping.get(k) for k in ('text', 'context', 'date', 'screenshot')
-            if mapping.get(k) and k != key}
-    match = _match(fields, names, used)
-    if match:
-        return match
-    return ''
+BUILTINS = {'text', 'context', 'screenshot', 'date'}
+EDITABLE = {'text', 'context', 'manual', 'ai'}
+
+
+def field_plan(fields, saved):
+    """Keep legacy maps intact until the user explicitly saves a plan."""
+    if isinstance(saved, list):
+        by_name = {row['name']: row for row in saved}
+        return [row for row in saved if row['name'] in fields] + [
+            dict(name=name, source='unused', prompt='') for name in fields if name not in by_name]
+    legacy = saved or suggest_mapping(fields)
+    sources = {name: key for key, name in legacy.items() if name in fields and key in BUILTINS}
+    if not saved and fields:
+        sources.setdefault(fields[0], 'manual')
+    return [dict(name=name, source=sources.get(name, 'unused'), prompt='') for name in fields]
 
 
 def mapping_problem(mapping, fields):
-    """Return a concise, actionable problem, or None when the mapping is writable."""
-    if len(fields or []) == 1:
-        return f'当前只有「{fields[0]}」一个字段。截图制卡至少需要两个字段，分别保存目标词和原句。请换用基础等双字段笔记类型。'
-    if not mapping:
-        return '尚未配置这个笔记类型的字段映射。'
-    if not fields:
-        return '还没有读取到笔记类型字段。'
-    first = fields[0]
-    text, context = mapping.get('text'), mapping.get('context')
-    if first not in mapping.values():
-        if _key(first) in DATE_NAMES:
-            return f'首字段「{first}」不能为空。若这里存日期，请勾选「保存日期」并选择「{first}」。'
-        if _key(first) in IMAGE_NAMES:
-            return f'首字段「{first}」不能为空。若这里存图片，请勾选「保存截图」并选择「{first}」。'
-        if _key(first) in CONTEXT_NAMES:
-            return f'首字段「{first}」不能为空。可在「完整原句」中选择「{first}」，将目标词放到另一个字段。'
-        return f'首字段「{first}」不能为空。可在「目标词」或「完整原句」中选择「{first}」。如果用途不符，请换用其他笔记类型。'
-    if not text or not context:
-        return '请选择两个不同字段，分别保存目标词和原句。'
-    for key, label in [('date','日期'), ('screenshot','截图')]:
-        if mapping.get(key) == '':
-            if len(fields) <= len(set(filter(None, mapping.values()))):
-                return f'没有空闲字段保存{label}，请取消勾选或换用字段更多的笔记类型。'
-            return f'请为{label}选择保存字段，或取消勾选。'
-    destinations = [(key, mapping.get(key)) for key in ('text', 'context', 'date', 'screenshot')
-                    if mapping.get(key)]
-    for key, field in destinations:
-        if field not in fields:
-            label = {'text': '目标词', 'context': '原句', 'date': '日期', 'screenshot': '截图'}[key]
-            return f'“{label}”原先选择的字段「{field}」已不存在，请重新选择。'
-    seen = {}
-    for key, field in destinations:
-        label = {'text': '目标词', 'context': '原句', 'date': '日期', 'screenshot': '截图'}[key]
-        if field in seen:
-            return f'“{seen[field]}”和“{label}”不能同时保存到「{field}」。请改用不同字段或关闭其中一项。'
-        seen[field] = {'text': '目标词', 'context': '原句', 'date': '日期', 'screenshot': '截图'}[key]
+    if not fields or not isinstance(mapping, list) or len(mapping) != len(fields):
+        return '请重新读取笔记类型字段。'
+    names, used = set(), set()
+    for row in mapping:
+        name, source = row['name'], row['source']
+        if name not in fields or name in names or source not in BUILTINS | {'manual','ai','unused'}:
+            return '字段方案与笔记类型不一致，请重新配置。'
+        names.add(name)
+        if name == fields[0] and source == 'unused':
+            return f'请为首字段「{name}」选择内容来源。'
+        if source in BUILTINS and source in used:
+            return f'「{name}」选择的来源已被其他字段使用。'
+        used.add(source)
+        if source == 'ai' and not row['prompt'].strip():
+            return f'请填写「{name}」的生成要求。'
+    if not used.intersection(EDITABLE | {'screenshot'}):
+        return '日期之外至少需要一项学习内容。'
     return None
