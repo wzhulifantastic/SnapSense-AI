@@ -335,15 +335,16 @@ class ScreenshotWindow(QDialog):
                 if type(msg.get('persist')) is bool:
                     config['persist_ai_logs'] = msg['persist']
                     mw.addonManager.writeConfig(PACKAGE,config)
-                return dict(persist=config.get('persist_ai_logs',True),enabled=bool(config.get('archive_ai_images',False)),folder=str(vision.ARCHIVE),logFile=str(journal.LOG_FILE))
+                return dict(persist=config.get('persist_ai_logs',True),enabled=bool(config.get('archive_ai_images',False)),folder=str(vision.ARCHIVE),**journal.status())
             if action == 'history':
-                return dict(entries=journal.load())
+                return dict(entries=journal.load(),**journal.status())
             if action in ('openFolder', 'clearData'):
                 folder = {'logs':journal.LOG_DIR, 'shots':vision.ARCHIVE}[msg['which']]
                 if action == 'clearData':
                     if msg.get('confirmed') is not True:
                         raise ValueError('请确认删除。')
-                    return journal.clear(msg['which'])
+                    result = journal.clear(msg['which'])
+                    return dict(**result,**journal.status())
                 folder.mkdir(parents=True, exist_ok=True)
                 os.startfile(str(folder))
                 return dict(ok=True)

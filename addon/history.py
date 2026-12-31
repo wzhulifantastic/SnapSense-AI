@@ -107,6 +107,24 @@ def clear(which):
 REASONS = {'not_found':'未找到', 'unclear':'看不清', 'unclear_instruction':'生成要求不明确，请编辑提示词', 'unsupported':'无法处理'}
 
 
+def status():
+    try:
+        screenshot_count = sum(1 for path in vision.ARCHIVE.iterdir() if path.is_file() and SHOT_NAME.fullmatch(path.name)) if vision.ARCHIVE.exists() else 0
+    except OSError:
+        screenshot_count = 0
+    try:
+        log_bytes = LOG_FILE.stat().st_size if LOG_FILE.is_file() else 0
+    except OSError:
+        log_bytes = 0
+    return dict(
+        shotFolder=str(vision.ARCHIVE),
+        logFolder=str(LOG_DIR),
+        logFile=str(LOG_FILE),
+        screenshotCount=screenshot_count,
+        logBytes=log_bytes,
+    )
+
+
 def describe(result, msg):
     result.update(time=datetime.now().strftime('%Y-%m-%d %H:%M:%S'), id=uuid4().hex)
     if msg['kind'] == 'ask':

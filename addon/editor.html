@@ -25,6 +25,86 @@ dialog{border:2px solid var(--rule);border-radius:2px;max-height:90vh;overflow:a
       background: #1c1b1b;
     }
 
+
+/* Unified settings sheet */
+#panel{width:min(1100px,96vw);height:min(780px,92vh);max-height:92vh;padding:0;overflow:hidden;display:none}
+#panel[open]{display:flex}
+.settings-shell{display:grid;grid-template-columns:200px minmax(0,1fr);width:100%;height:100%;min-height:0}
+.settings-side{display:flex;flex-direction:column;border-right:var(--line);background:var(--paper);min-height:0}
+.settings-brand{display:flex;gap:10px;align-items:center;padding:22px 18px 16px;border-bottom:var(--line)}
+.brand-mark{display:grid;place-items:center;width:30px;height:30px;background:var(--blue);color:white;font:700 15px var(--mono)}
+.settings-brand strong,.settings-brand small{display:block}.settings-brand small{color:var(--ink);opacity:.7;letter-spacing:.02em}
+.settings-nav{display:flex;flex-direction:column;padding:12px 0;gap:4px}
+.panel-tab{justify-content:space-between;width:calc(100% - 20px);margin:0 10px;padding:11px 12px;border:0;background:transparent;font-weight:600}
+.panel-tab small{font:500 11px var(--mono);opacity:.65}
+.panel-tab:hover{background:var(--low);color:var(--ink)}
+.panel-tab.active{background:var(--blue);color:white}
+.panel-tab.active small{opacity:1}
+.settings-meta{display:flex;justify-content:space-between;margin-top:auto;padding:12px 18px;border-top:var(--line);font:11px var(--mono);color:var(--secondary)}
+.settings-main{display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-width:0;min-height:0}
+.settings-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:24px 30px 16px;border-bottom:var(--line)}
+.settings-head h1{font-size:26px;letter-spacing:-.03em}.settings-head p{margin:5px 0 0;color:var(--secondary);font-size:13px}
+.page-number{display:inline-block;margin-bottom:6px;padding:2px 6px;background:var(--red);color:white;font:600 11px var(--mono)}
+.settings-close{min-width:88px;min-height:40px;font-size:13px}
+.settings-scroll{overflow:auto;padding:24px 30px 32px;min-height:0}
+.settings-page{display:block;min-width:0}
+.settings-section{margin-bottom:30px}.settings-section:last-child{margin-bottom:0}
+.section-heading{display:flex;align-items:baseline;gap:10px;margin-bottom:10px}
+.section-heading h3,.panel-card h3{margin:0;font-size:16px}
+.section-heading>span,.panel-card h3>span{color:var(--red);font:600 12px var(--mono);margin-right:6px}
+.section-heading small{margin-left:auto;color:var(--secondary)}
+.panel-card{border:var(--line);background:var(--paper);padding:20px;margin-bottom:18px}
+.panel-card:last-child{margin-bottom:0}
+.panel-card.muted{background:var(--low)}
+.panel-card-title{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid #d9d2cf}
+.panel-card-title h3{font-size:16px}.panel-card-title small{font:11px var(--mono);color:var(--secondary)}
+.scope-strip{display:flex;justify-content:space-between;gap:18px;align-items:center;padding:10px 14px;margin-bottom:18px;border:var(--line);background:var(--low)}
+.scope-strip .location{margin:0;text-align:right}
+.settings-columns{display:grid;grid-template-columns:minmax(220px,.85fr) minmax(0,1.45fr);gap:18px;align-items:start}
+.field-label{display:block;margin:0 0 14px;color:var(--ink);font-weight:600}
+#panel .field-label input,#panel .field-label select,#panel .field-label textarea{display:block;width:100%;margin:6px 0 0;font-weight:400}
+.helper{margin:10px 0 0;color:var(--secondary);font-size:13px;line-height:1.55}
+.field-action{display:flex;gap:8px;align-items:end}.field-action .field-label{flex:1}
+.field-action>button{margin-bottom:14px;min-height:34px}
+.settings-footer{position:sticky;bottom:-32px;display:flex;align-items:center;gap:10px;margin:26px -30px -32px;padding:13px 30px;background:var(--low);border-top:var(--line);z-index:3}
+.settings-footer .spacer{flex:1}.settings-footer>small{margin-right:auto}
+.danger-button{color:#b91515;border-color:#b91515;background:var(--paper)}
+.path-strip{display:flex;align-items:center;gap:12px;padding:10px 14px;margin:14px 0 18px;border:var(--line);background:var(--low);overflow-wrap:anywhere}
+.path-strip code{flex:1;font:12px var(--mono)}.path-strip small{white-space:nowrap}
+.advice-list{margin:12px 0 0;padding:0;list-style:none}.advice-list li{padding:9px 0;border-top:1px solid #d9d2cf}.advice-list li:first-child{border-top:0}.advice-list small{display:block;margin-top:3px;color:var(--secondary)}
+.editor-layout{display:flex;flex-direction:column;gap:18px}
+#promptText,#quickText,#instruction{display:block;width:100%;margin:10px 0 0;line-height:1.6}
+#quickText{min-height:96px}#instruction{min-height:150px}
+.setting-panel{border:var(--line);background:var(--paper)}
+.setting-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:18px 20px}.setting-row+.setting-row{border-top:var(--line)}
+.setting-row label{display:flex;align-items:center;gap:8px;font-weight:600}.setting-row input[type=checkbox]{width:16px;height:16px;margin:0}
+.setting-row p{margin:8px 0 10px;color:var(--secondary);line-height:1.55}.setting-row code{display:block;padding:7px 9px;background:var(--low);border:1px solid #d9d2cf;font:12px var(--mono);overflow-wrap:anywhere}
+.status-tag{align-self:start;padding:3px 7px;border:1px solid var(--ink);background:var(--paper);font:11px var(--mono)}
+.storage-zone{padding:18px 20px 20px;border:var(--line);background:var(--low)}
+.folder-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.folder-card{display:flex;flex-direction:column;gap:12px;padding:16px;border:var(--line);background:var(--paper)}
+.folder-card h4{margin:0;font-size:14px}.folder-card code{font:11px var(--mono);overflow-wrap:anywhere;color:var(--secondary)}
+.folder-meta{display:flex;gap:18px;padding:8px 0;border-top:1px solid #d9d2cf}.folder-meta small{display:block;color:var(--secondary)}.folder-meta strong{font:600 14px var(--mono)}
+.folder-actions{display:flex;gap:8px;justify-content:space-between;margin-top:auto}
+#confirmData{padding:12px;border:1px solid #b91515;background:#fff4f2;margin-top:12px}#confirmData p{margin:0 0 10px}
+#dataNotice{margin:10px 0 0;color:var(--blue)}
+.request-inspector{display:grid;grid-template-columns:245px minmax(0,1fr);border:var(--line);min-height:360px;background:var(--paper)}
+.request-list-pane{border-right:var(--line);background:var(--low);display:flex;flex-direction:column;min-width:0}
+.request-pane-label{padding:10px 12px;border-bottom:var(--line);font:600 11px var(--mono);color:var(--secondary)}.request-detail-pane .request-pane-label{border-bottom:var(--line)}
+#logIndex{width:100%;border:0;margin:0;flex:1;min-height:310px;overflow:auto;background:var(--paper);font:12px var(--mono)}#logIndex option{padding:9px 10px;border-bottom:1px solid #e3ddda}
+#logIndex option:checked{background:var(--blue);color:white}
+#logEmpty{padding:24px 14px;color:var(--secondary);font-size:13px}.request-detail-pane{min-width:0;display:flex;flex-direction:column}
+#records{overflow:visible;max-height:none;padding:16px 18px;flex:1;white-space:normal}
+#records>div{margin-bottom:14px}#records strong{color:var(--ink)}
+.record-overview{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px;padding-bottom:14px;border-bottom:var(--line)}
+.record-block strong,.record-section>strong{display:block;margin-bottom:4px;color:var(--blue);font:600 11px var(--mono);text-transform:uppercase;letter-spacing:.03em}.record-block>div{font:12px var(--mono);overflow-wrap:anywhere}
+.record-section{padding:13px 0;border-top:1px solid #d9d2cf}.record-section:first-of-type{border-top:0}.record-section ul{margin:8px 0 0;padding:0;list-style:none}.record-section li{padding:5px 0;border-bottom:1px solid #ece7e4}.record-section li:last-child{border-bottom:0}.record-section li.ok{color:#11652a}.record-section li.fail{color:#b91515}
+.record-map{font:12px var(--mono);overflow-wrap:anywhere}.record-media img{max-width:100%;max-height:180px;border:var(--line);margin-top:8px}
+.record-details{margin-top:10px;border-top:1px solid #d9d2cf;padding-top:9px}.record-details summary{cursor:pointer;font-weight:600}.record-details pre{margin:8px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.55 var(--mono);background:var(--low);padding:10px}
+.empty-detail{padding:24px!important;color:var(--secondary)}
+#notice{margin:0;padding:10px 30px;border-top:var(--line);background:var(--low);color:var(--blue);min-height:40px}#notice:empty{display:none}
+#btn-remove{position:absolute;top:10px;left:12px;z-index:4;height:32px;padding:0 10px;border:var(--line);background:var(--paper);color:#aa2418;font-size:12px}#btn-remove:enabled:hover{background:#aa2418;color:white}
+.canvas-tools{display:flex;justify-content:flex-end;align-items:start;pointer-events:none;position:relative;z-index:2}.canvas-tools .dock{pointer-events:auto}
+@media(max-width:820px){#panel{width:96vw}.settings-shell{grid-template-columns:1fr}.settings-side{border-right:0;border-bottom:var(--line)}.settings-brand{padding:12px 16px}.settings-nav{flex-direction:row;flex-wrap:wrap;padding:6px}.panel-tab{width:auto;flex:1;margin:0;padding:8px}.settings-meta{display:none}.settings-head{padding:16px}.settings-scroll{padding:16px}.settings-columns,.folder-grid,.request-inspector{grid-template-columns:1fr}.request-list-pane{border-right:0;border-bottom:var(--line)}#logIndex{min-height:150px}.settings-footer{margin:20px -16px -24px;padding:12px 16px;bottom:-24px}}
 @media(max-width:1060px),(max-height:700px){.mast{padding:7px 12px}.actions{gap:6px}.mast button,.mast select{padding:5px 7px;font-size:12px}.module{padding:5px 10px;min-height:34px}.card-actions{padding:7px 10px}.entry{padding:4px 10px}.identity{gap:9px}.dock{margin:6px 6px 0}}
 @media(max-width:850px){.mast nav{width:100%}.mast nav #mode{margin-left:auto}.mast nav{gap:5px}.module{gap:4px}#count{font-size:11px}.card-actions .actions{margin-left:auto}}
 @media(max-width:730px){.split{grid-template-columns:1fr;grid-auto-rows:minmax(290px,1fr);overflow:auto}#workspace{border-right:0;border-bottom:var(--line)}.module{flex-wrap:wrap}.dock button{padding:0 6px}}
@@ -68,9 +148,9 @@ dialog{border:2px solid var(--rule);border-radius:2px;max-height:90vh;overflow:a
 <span>01</span>
 <h2>截图画布</h2>
 </div>
-<span id="size"></span></div>
+<span id="size"></span><button disabled="" id="export">另存 PNG</button></div>
 
-<div class="canvas-wrap"><div class="canvas-tools"><div class="canvas-file-tools"><button disabled="" id="export">另存 PNG</button><button disabled="" id="btn-remove">丢弃此图</button></div><div class="dock"><button aria-label="矩形" aria-pressed="true" data-tool="rect" title="矩形"><svg aria-hidden="true" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24" width="17"><path d="M3 5h18v14H3z"></path></svg></button><button aria-label="荧光笔" data-tool="highlight" title="荧光笔"><svg aria-hidden="true" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24" width="17"><path d="M5 13L16 2l6 6-11 11zM6 14l-4 5h6l2-2M3 22h17"></path></svg></button><button aria-label="画线" data-tool="line" title="画线"><svg aria-hidden="true" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24" width="17"><path d="M4 16L17 3l4 4L8 20l-5 1zM14 6l4 4"></path></svg></button><button aria-label="撤销" disabled="" id="undo" title="撤销"><svg aria-hidden="true" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24" width="17"><path d="M8 4l-6 6 6 6M3 10h11q7 0 7 9"></path></svg></button><button aria-label="清空标注" disabled="" id="clear" title="清空标注"><svg aria-hidden="true" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24" width="17"><path d="M3 6h18M9 6V3h6v3M5 6l2 15h10l2-15M10 10v7m4-7v7"></path></svg></button><button disabled="" id="enlarge">放大编辑</button></div></div><div id="stage"><small id="empty">截图后拖动鼠标标注</small><canvas hidden="" id="photo"></canvas></div><div class="tools" id="zoomControls"><span>缩放</span><button id="zoomOut">缩小 −</button><output id="zoomLabel">适应窗口</output><button id="zoomIn">放大 +</button><button id="zoomFit">适应窗口</button><small>Esc 返回 · 可滚动查看局部</small></div></div>
+<div class="canvas-wrap"><button disabled="" id="btn-remove">丢弃此图</button><div class="canvas-tools"><div class="dock"><button aria-label="矩形" aria-pressed="true" data-tool="rect" title="矩形"><svg aria-hidden="true" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24" width="17"><path d="M3 5h18v14H3z"></path></svg></button><button aria-label="荧光笔" data-tool="highlight" title="荧光笔"><svg aria-hidden="true" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24" width="17"><path d="M5 13L16 2l6 6-11 11zM6 14l-4 5h6l2-2M3 22h17"></path></svg></button><button aria-label="画线" data-tool="line" title="画线"><svg aria-hidden="true" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24" width="17"><path d="M4 16L17 3l4 4L8 20l-5 1zM14 6l4 4"></path></svg></button><button aria-label="撤销" disabled="" id="undo" title="撤销"><svg aria-hidden="true" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24" width="17"><path d="M8 4l-6 6 6 6M3 10h11q7 0 7 9"></path></svg></button><button aria-label="清空标注" disabled="" id="clear" title="清空标注"><svg aria-hidden="true" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24" width="17"><path d="M3 6h18M9 6V3h6v3M5 6l2 15h10l2-15M10 10v7m4-7v7"></path></svg></button><button disabled="" id="enlarge">放大编辑</button></div></div><div id="stage"><small id="empty">截图后拖动鼠标标注</small><canvas hidden="" id="photo"></canvas></div><div class="tools" id="zoomControls"><span>缩放</span><button id="zoomOut">缩小 −</button><output id="zoomLabel">适应窗口</output><button id="zoomIn">放大 +</button><button id="zoomFit">适应窗口</button><small>Esc 返回 · 可滚动查看局部</small></div></div>
 </section>
 
 <section id="chat">
@@ -120,20 +200,63 @@ dialog{border:2px solid var(--rule);border-radius:2px;max-height:90vh;overflow:a
 <textarea aria-label="字段提示词" id="promptText" rows="9" placeholder="例如：结合截图，用一句中文解释标记词在这里的含义。"></textarea>
 <div class="card-actions"><small>应用后请保存制卡设置</small><button id="promptCancel">取消</button><button class="primary" id="promptApply">应用</button></div>
 </dialog>
-<dialog id="panel"><header><h1 id="title"></h1><button id="closePanel">关闭</button></header>
-<fieldset id="settings"><small id="profile">$profile · v$version · $info</small><small class="location">自定义制卡设置和提示词保存后写入<br><code>$settingsPath</code></small><label>牌组<select id="deck">$decks</select></label><label>笔记类型<select id="model">$models</select></label><small id="hint">请选择已有笔记类型</small><p>AI 填充与写入时的自动补齐会发送标注图和所有已填文字，包括手写备注和折叠字段。</p><div id="dest"></div><button id="btn-config">保存设置</button></fieldset>
-<div id="svc"><p>OpenAI 兼容服务 · 密钥由 Windows DPAPI 加密保存在本机。AI 调用可能收费，附图发送整张标注截图。请求文字和回复默认保存在本机，可到「日志」关闭或删除。</p><small class="location">服务配置保存在此处，此 Anki 数据目录下的所有档案共用。<br><code>$providerPath</code></small>Base URL<input id="base" placeholder="https://…/v1">API Key<input type="password" autocomplete="off" id="secret">视觉模型 ID<input id="visionModel" list="names"><datalist id="names"></datalist><button id="models">获取模型</button> <button id="saveSvc" class="primary">保存服务</button> <button id="resetService">清除本机配置</button><div id="confirmReset" hidden><p>删除本插件保存的地址、模型和密钥。所有档案共用，环境变量仍可生效。</p><button id="confirmDelete">确认删除</button> <button id="cancelDelete">取消</button></div></div>
-<div id="instructions"><h3>快速提问</h3><small>点击「快速提问」直接发送这段话，保留输入框草稿。普通提问只用你输入的问题。</small><textarea id="quickText" rows="3"></textarea><h3>目标词与原句</h3><small>仅用于内置词句字段。返回格式由插件自动生成。自定义 AI 要求在制卡设置中填写。</small><textarea id="instruction" rows="6"></textarea><div class="tools"><button id="savePrompts">保存提示词</button></div></div>
-<div id="history">
-<label style="display:flex;gap:8px"><input type="checkbox" id="archive" style="width:auto;margin:0">保留 AI 附图的本地 PNG 副本</label>
-<small class="location">仅归档附图请求，包括失败的请求。日志和截图由所有档案共用，未加密，不自动清理。<br><code id="archivePath"></code></small>
-<button id="archiveFolder">打开截图目录</button> <button id="eraseShots">删除归档截图</button>
-<label style="display:flex;gap:8px"><input type="checkbox" id="persist" style="width:auto;margin:0">在本机保留文字日志</label>
-<small class="location">关闭后仅在本次窗口显示新记录，已有文件保留。文字日志包含提示词、已填文字和回复。从文件末尾 4 MiB 最多显示 200 条，完整记录请打开日志文件夹。<br><code id="logPath"></code></small>
-<button id="logFolder">打开日志文件夹</button> <button id="erase">删除全部日志</button>
-<div id="confirmData" hidden><p id="warning"></p><button id="keepData">取消</button> <button id="clearData">确认永久删除</button></div>
-<p id="dataNotice" role="status"></p>
-<select id="logIndex" aria-label="选择请求"></select><div id="records"></div></div><p id="notice"></p></dialog></main>
+<dialog id="panel" aria-labelledby="title">
+<div class="settings-shell">
+<aside class="settings-side">
+<div class="settings-brand"><span class="brand-mark">S</span><div><strong>SnapSense AI</strong><small>Control Center</small></div></div>
+<nav class="settings-nav" aria-label="设置页面">
+<button type="button" class="panel-tab" data-panel="settings"><span>制卡设置</span><small>01</small></button>
+<button type="button" class="panel-tab" data-panel="svc"><span>AI 服务</span><small>02</small></button>
+<button type="button" class="panel-tab" data-panel="instructions"><span>提示词</span><small>03</small></button>
+<button type="button" class="panel-tab" data-panel="history"><span>日志与本地数据</span><small>04</small></button>
+</nav>
+<div class="settings-meta"><span>v$version · LOCAL</span><span>ANKI</span></div>
+</aside>
+<div class="settings-main">
+<header class="settings-head"><div><span class="page-number" id="pageNumber">01</span><h1 id="title">制卡设置</h1><p id="subtitle">为这个笔记类型决定每个字段的内容来源</p></div><button id="closePanel" class="settings-close" type="button" aria-label="关闭设置">× 关闭</button></header>
+<div class="settings-scroll">
+<fieldset id="settings" class="settings-page">
+<div class="scope-strip"><small id="profile">$profile · v$version · $info</small><small class="location">设置保存在插件目录 <code>$settingsPath</code></small></div>
+<div class="settings-columns">
+<div class="panel-card"><div class="panel-card-title"><h3><span>01</span>目标模板</h3></div><label class="field-label">牌组<select id="deck">$decks</select></label><label class="field-label">笔记类型<select id="model">$models</select></label><small id="hint">请选择已有笔记类型</small><p class="helper">AI 填充与写入时的自动补齐会发送标注图和所有已填文字，包括手写备注和折叠字段。</p></div>
+<div class="panel-card"><div class="panel-card-title"><h3><span>02</span>字段映射</h3><small>按 Anki 字段配置</small></div><div id="dest"></div></div>
+</div>
+<div class="settings-footer"><span class="spacer"></span><button id="btn-config" class="primary">保存设置</button></div>
+</fieldset>
+<section id="svc" class="settings-page" hidden>
+<div class="panel-card"><div class="panel-card-title"><h3><span>01</span>服务连接配置</h3><small>OpenAI-compatible API</small></div><label class="field-label">Base URL<input id="base" placeholder="https://…/v1"></label><label class="field-label">API Key<input type="password" autocomplete="off" id="secret"></label><div class="field-action"><label class="field-label">视觉模型 ID<input id="visionModel" list="names"></label><button id="models" type="button">获取模型</button></div><datalist id="names"></datalist><p class="helper">密钥由 Windows DPAPI 加密保存在本机。AI 调用可能收费，附图会发送整张标注截图。</p></div>
+<div class="path-strip"><code>$providerPath</code><small>此 Anki 数据目录下的所有档案共用</small></div>
+<div class="panel-card muted"><div class="panel-card-title"><h3><span>02</span>本地数据说明</h3></div><ul class="advice-list"><li>允许 HTTPS 远程服务，以及 localhost / 127.0.0.1 本地端点。<small>远程请求禁止重定向，API Key 单独保存，不写入笔记。</small></li><li>请求文字和回复默认写入本机日志，可在「日志与本地数据」关闭或删除。<small>日志不保存 API Key、缩略图或完整图片数据。</small></li></ul></div>
+<div id="confirmReset" hidden class="panel-card muted"><p>删除当前保存的地址、模型和密钥。所有档案共用，环境变量仍可生效。</p><button id="confirmDelete" class="danger-button" type="button">确认删除</button> <button id="cancelDelete" type="button">取消</button></div>
+<div class="settings-footer"><button id="resetService" class="danger-button" type="button">清除本机配置</button><span class="spacer"></span><button id="saveSvc" class="primary">保存服务</button></div>
+</section>
+<section id="instructions" class="settings-page" hidden>
+<div class="editor-layout">
+<div class="panel-card"><div class="panel-card-title"><h3><span>01</span>快速提问</h3><small>PROMPT_QUICK_ASK</small></div><p class="helper">点击「快速提问」直接发送这段话，保留输入框草稿。普通提问只用你输入的问题。</p><textarea id="quickText" rows="4" aria-label="快速提问提示词"></textarea></div>
+<div class="panel-card"><div class="panel-card-title"><h3><span>02</span>目标词与原句</h3><small>PROMPT_TARGET_EXTRACT</small></div><p class="helper">仅用于内置词句字段。返回格式由插件自动生成，自定义 AI 要求在制卡设置中填写。</p><textarea id="instruction" rows="7" aria-label="目标词与原句识别规则"></textarea></div>
+<div class="panel-card muted"><div class="panel-card-title"><h3><span>03</span>格式约定</h3></div><p class="helper">JSON 返回要求由插件自动附加，不需要手写。请保留内置词句规则中的识别要求；自定义字段只描述需要生成的内容、语言和长度。</p></div>
+</div>
+<div class="settings-footer"><span class="spacer"></span><button id="savePrompts" class="primary">保存提示词</button></div>
+</section>
+<section id="history" class="settings-page" hidden>
+<div class="settings-section"><div class="section-heading"><span>01</span><h3>存储与保留策略</h3><small>本地文件 · 不自动清理</small></div><div class="setting-panel">
+<div class="setting-row"><div><label><input id="archive" type="checkbox">保留 AI 附图的本地 PNG 副本</label><p>仅归档实际提交给 AI 的标注图，包括可能失败的请求。副本未加密，默认关闭。</p><code id="archivePath"></code></div><span class="status-tag">PNG</span></div>
+<div class="setting-row"><div><label><input id="persist" type="checkbox">在本机保留文字日志</label><p>关闭后新记录仅在本次窗口显示，已有文件保留。文字日志包含提示词、已填文字和回复。界面从文件末尾 4 MiB 最多显示 200 条。</p><code id="logPath"></code></div><span class="status-tag">JSONL</span></div>
+</div></div>
+<div class="settings-section"><div class="section-heading"><span>02</span><h3>存储管理</h3><small>手动清理本地文件</small></div><div class="storage-zone"><div class="folder-grid">
+<article class="folder-card"><h4>截图目录 Screenshots</h4><code id="shotFolder"></code><div class="folder-meta"><div><small>文件数量</small><strong id="shotCount">—</strong></div></div><div class="folder-actions"><button id="archiveFolder" type="button">打开文件夹</button><button id="eraseShots" class="danger-button" type="button">删除归档截图</button></div></article>
+<article class="folder-card"><h4>日志目录 Logs</h4><code id="logFolderPath"></code><div class="folder-meta"><div><small>文件大小</small><strong id="logSize">—</strong></div></div><div class="folder-actions"><button id="logFolder" type="button">打开文件夹</button><button id="erase" class="danger-button" type="button">删除全部日志</button></div></article>
+</div><div id="confirmData" hidden><p id="warning"></p><button id="keepData" type="button">取消</button> <button id="clearData" class="danger-button" type="button">确认永久删除</button></div><p id="dataNotice" role="status"></p></div></div>
+<div class="settings-section"><div class="section-heading"><span>03</span><h3>请求检查器</h3><small>最近 200 条 · 完整记录见日志文件</small></div><div class="request-inspector">
+<div class="request-list-pane"><div class="request-pane-label">请求列表</div><select id="logIndex" aria-label="选择请求" size="8"></select><div id="logEmpty">暂无请求</div></div>
+<div class="request-detail-pane"><div class="request-pane-label">当前请求详情</div><div id="records"></div></div>
+</div></div>
+</section>
+</div>
+<p id="notice" role="status"></p>
+</div>
+</div>
+</dialog></main>
 <script>
 (() => {
   const el = id => document.getElementById(id);
@@ -142,7 +265,10 @@ dialog{border:2px solid var(--rule);border-radius:2px;max-height:90vh;overflow:a
   const pending = new Map();
   let serial = 0;
   function error(message) {
-    if (el('panel').open && !el('history').hidden && el('archive').dataset.previous!==undefined) el('archive').checked=el('archive').dataset.previous==='true';
+    if (el('panel').open && !el('history').hidden) {
+      if (el('archive').dataset.previous!==undefined) el('archive').checked=el('archive').dataset.previous==='true';
+      if (el('persist').dataset.previous!==undefined) el('persist').checked=el('persist').dataset.previous==='true';
+    }
     el('settings').disabled = false;
     el('controls').disabled = false;
     if (el('hint').textContent === '正在读取字段…') el('hint').textContent = message;
@@ -154,7 +280,7 @@ dialog{border:2px solid var(--rule);border-radius:2px;max-height:90vh;overflow:a
     const item = pending.get(seq);
     if (!item) return;
     clearTimeout(item.timer);
-    if(item.fill) endFill();
+    if(item.ai) endFill();
     pending.delete(seq);
     try {
       if (result.sent || (item.fill && result.attempted)) {
@@ -176,7 +302,7 @@ dialog{border:2px solid var(--rule);border-radius:2px;max-height:90vh;overflow:a
       if (action === 'save') say('暂未收到写入确认，请先在 Anki 浏览器核对，避免重复写入。');
       else error('Anki 未响应，请重新选择笔记类型或重开窗口。');
     }, action === 'export' ? 600000 : action === 'ai' ? 100000 : 8000);
-    pending.set(seq, {timer, success, fill:data.kind==='extract', kind:data.kind==='ask'?(data.quick?'快速提问':'提问'):data.auto?'填充并制卡':'AI 填充'});
+    pending.set(seq, {timer, success, ai:action==='ai' && data.kind!=='models', fill:data.kind==='extract', kind:data.kind==='ask'?(data.quick?'快速提问':'提问'):data.auto?'填充并制卡':'AI 填充'});
     try { window.pycmd('shot:' + JSON.stringify({seq,action,...data})) }
     catch (e) { window.shotReply(seq, {error:'连接 Anki 失败，' + e.message}) }
   }
@@ -419,7 +545,7 @@ dialog{border:2px solid var(--rule);border-radius:2px;max-height:90vh;overflow:a
   }
   el('cards').onclick=()=>{
     if(plan){el('deck').value=plan.deck;el('model').value=plan.model;fields()}
-    panel('settings','制卡设置');
+    panel('settings');
   };
   el('model').onchange=()=>fields();
   el('btn-config').onclick=()=>{
@@ -451,13 +577,35 @@ dialog{border:2px solid var(--rule);border-radius:2px;max-height:90vh;overflow:a
   const logs = [];
   let quickText='';
   const val = id => el(id).value.trim();
-  function panel(id,title) {
-    for (const part of ['settings','svc','instructions','history']) el(part).hidden = id !== part;
-    el('panel').style.width=id==='history'?'min(740px,94vw)':'';
-    el('title').textContent = title;
+  const panelInfo = {
+    settings:{number:'01', title:'制卡设置', subtitle:'为这个笔记类型决定每个字段的内容来源'},
+    svc:{number:'02', title:'AI 服务', subtitle:'连接 OpenAI-compatible 视觉模型'},
+    instructions:{number:'03', title:'提示词', subtitle:'控制快速提问和内置词句识别'},
+    history:{number:'04', title:'日志与本地数据', subtitle:'请求记录、保留策略和本地文件'}
+  };
+  function panel(id) {
+    const info = panelInfo[id];
+    if (!info) return;
+    for (const part of Object.keys(panelInfo)) el(part).hidden = part !== id;
+    for (const tab of document.querySelectorAll('.panel-tab')) {
+      const active = tab.dataset.panel === id;
+      tab.classList.toggle('active',active);
+      tab.setAttribute('aria-current',active?'page':'false');
+    }
+    el('pageNumber').textContent = info.number;
+    el('title').textContent = info.title;
+    el('subtitle').textContent = info.subtitle;
     el('notice').textContent = '';
-    el('panel').showModal();
+    if (!el('panel').open) el('panel').showModal();
   }
+  function openTab(id) {
+    if (id === 'settings') {
+      if (plan) {el('deck').value=plan.deck;el('model').value=plan.model;fields()}
+      panel('settings');
+    } else if (id === 'svc' || id === 'instructions') prefs(id);
+    else if (id === 'history') openHistory();
+  }
+  for (const tab of document.querySelectorAll('.panel-tab')) tab.onclick=()=>openTab(tab.dataset.panel);
   function prefs(open) {
     request('preferences',{},r=>{
       el('base').value = r.base;
@@ -469,7 +617,7 @@ dialog{border:2px solid var(--rule);border-radius:2px;max-height:90vh;overflow:a
       el('instruction').value = rule && text.endsWith(rule) ? text.slice(0,-rule.length).trimEnd() : text;
       quickText = el('quickText').value = r.prompts.quick;
       if (!open && !el('attach').dataset.changed) el('attach').checked = r.prompts.image;
-      if (open) panel(open,open === 'svc' ? 'AI 服务' : '提示词');
+      if (open) panel(open);
     });
   }
   el('service').onclick = ()=>prefs('svc');
@@ -508,52 +656,68 @@ dialog{border:2px solid var(--rule);border-radius:2px;max-height:90vh;overflow:a
   function showRecord() {
     const row = logs[index.selectedIndex];
     records.replaceChildren();
-    if (!row) {records.textContent='暂无请求'; return;}
+    if (!row) {const empty=document.createElement('div');empty.className='empty-detail';empty.textContent='暂无请求';records.append(empty);return;}
     const u = row.usage || {};
-    function block(title,value) {
-      const heading = document.createElement('strong'), body = document.createElement('div');
-      heading.textContent = title; body.textContent = value;
-      records.append(heading,body);
+    function block(parent,title,value) {
+      const cell=document.createElement('div'), heading=document.createElement('strong'), body=document.createElement('div');
+      cell.className='record-block';heading.textContent=title;body.textContent=value;
+      cell.append(heading,body);parent.append(cell);
     }
-    block((row.host||'—')+' · '+(row.model||'—'), (row.image || '无图')+' · 输入 '+(u.prompt_tokens ?? '—')+' / 输出 '+(u.completion_tokens ?? '—')+' tokens');
-    block('请求耗时', (row.elapsed ?? '—')+' s'+(row.code?' · '+row.code:''));
-    if(row.imageId){
-      block('图片编号',row.imageId+' · '+(row.archive || row.archiveError || '未归档'));
-      if(row.thumbnail){
-        const img=document.createElement('img');img.alt='请求附图缩略图';img.style.maxWidth='100%';
-        img.src='data:image/jpeg;base64,'+row.thumbnail;records.append(img);
-      }
+    function section(title) {
+      const box=document.createElement('section'), heading=document.createElement('strong');
+      box.className='record-section';heading.textContent=title;box.append(heading);records.append(box);return box;
     }
-    if(row.logError) block('本地日志',row.logError);
-    if(row.fieldMap) block('返回键 → Anki 字段',Object.entries(row.fieldMap).map(([key,v])=>key+' → '+v?.field+'（'+(labels[v?.source]||'—')+'）').join('\n'));
-    if(Array.isArray(row.outcomes)) block('字段结果',row.outcomes.join('\n'));
+    const overview=document.createElement('div');overview.className='record-overview';records.append(overview);
+    block(overview,'服务与模型',(row.host||'—')+' · '+(row.model||'—'));
+    block(overview,'状态与时间',(row.error?'失败':row.reason?'未完成':'成功')+' · '+(row.time||'—'));
+    block(overview,'Token 用量','输入 '+(u.prompt_tokens ?? '—')+' / 输出 '+(u.completion_tokens ?? '—'));
+    block(overview,'耗时与状态码',(row.elapsed ?? '—')+' s'+(row.code?' · '+row.code:'')+(row.httpStatus?' · HTTP '+row.httpStatus:'')+(row.stage?' · '+row.stage:''));
+    block(overview,'图片',row.image || '无图');
+    block(overview,'图片编号',row.imageId?(row.imageId+' · '+(row.archive || row.archiveError || '未归档')):'—');
+    if(row.thumbnail){
+      const media=section('请求附图');media.className+=' record-media';
+      const img=document.createElement('img');img.alt='请求附图缩略图';img.src='data:image/jpeg;base64,'+row.thumbnail;media.append(img);
+    }
+    if(row.logError){const box=section('本地日志');const body=document.createElement('div');body.className='record-map';body.textContent=row.logError;box.append(body)}
+    if(row.fieldMap){const box=section('返回键 → Anki 字段');const body=document.createElement('div');body.className='record-map';body.textContent=Object.entries(row.fieldMap).map(([key,v])=>key+' → '+v?.field+'（'+(labels[v?.source]||'—')+'）').join('\n');box.append(body)}
+    if(Array.isArray(row.outcomes)&&row.outcomes.length){const box=section('字段结果');const list=document.createElement('ul');for(const item of row.outcomes){const li=document.createElement('li');li.className=item.startsWith('✓')?'ok':item.startsWith('×')?'fail':'';li.textContent=item;list.append(li)}box.append(list)}
     function expand(title,value){
       if(!value)return;
-      const box=document.createElement('details'), heading=document.createElement('summary');
-      heading.textContent=title;box.append(heading,document.createTextNode(value));records.append(box);
+      const box=document.createElement('details'), heading=document.createElement('summary'), body=document.createElement('pre');
+      box.className='record-details';heading.textContent=title;body.textContent=value;box.append(heading,body);records.append(box);
     }
     expand('实际发送的提示词',row.sent);
-    if (row.error) block('错误',row.error);
+    if (row.error) {const box=section('错误');const body=document.createElement('div');body.className='record-map';body.textContent=row.error;box.append(body)}
     expand('模型原始回复',row.reply);
-
     if (row.usage) {
-      const details=document.createElement('details'), summary=document.createElement('summary');
-      summary.textContent='用量明细';
-      details.append(summary,document.createTextNode(JSON.stringify(u,null,2)));
-      records.append(details);
+      const details=document.createElement('details'), summary=document.createElement('summary'), body=document.createElement('pre');
+      details.className='record-details';summary.textContent='用量明细';body.textContent=JSON.stringify(u,null,2);details.append(summary,body);records.append(details);
     }
     records.scrollTop=0;
   }
   index.onchange=showRecord;
   function listLogs() {
-    index.replaceChildren(...logs.map(r=>new Option(r.time+' · '+r.kind+' · '+(r.error?'失败':r.reason?'未完成':'成功')+' · '+(r.model||'—')+(r.imageId?' · #'+r.imageId:''))));
+    index.replaceChildren(...logs.map(r=>new Option(r.time+' · '+r.kind+' · '+(r.error?'失败':r.reason?'未完成':'成功')+(r.imageId?' · #'+r.imageId:''))));
     index.hidden = !logs.length;
+    el('logEmpty').hidden = !!logs.length;
     showRecord();
+  }
+  function formatBytes(value) {
+    const units=['B','KiB','MiB','GiB'];let size=Number(value)||0;let unit=0;
+    while(size>=1024 && unit<units.length-1){size/=1024;unit++}
+    return (unit?size.toFixed(1):String(Math.round(size)))+' '+units[unit];
+  }
+  function updateStorageInfo(r) {
+    if (!r) return;
+    if (r.shotFolder) el('shotFolder').textContent=r.shotFolder;
+    if (r.logFile) {el('logPath').textContent=r.logFile;el('logFolderPath').textContent=r.logFolder || r.logFile}
+    if ('screenshotCount' in r) el('shotCount').textContent=r.screenshotCount+' 个文件';
+    if ('logBytes' in r) el('logSize').textContent=formatBytes(r.logBytes);
   }
   function archivePrefs(data){
     request('archivePrefs',data,r=>{
       el('persist').checked=r.persist;el('persist').dataset.previous=String(r.persist);
-      el('archive').dataset.previous=String(r.enabled);el('archive').checked=r.enabled;el('archivePath').textContent=r.folder;el('logPath').textContent=r.logFile;
+      el('archive').dataset.previous=String(r.enabled);el('archive').checked=r.enabled;el('archivePath').textContent=r.folder;el('logPath').textContent=r.logFile;updateStorageInfo(r);
     });
   }
   for(const [which,folder,erase] of [['logs','logFolder','erase'],['shots','archiveFolder','eraseShots']]){
@@ -566,6 +730,7 @@ dialog{border:2px solid var(--rule);border-radius:2px;max-height:90vh;overflow:a
         el('confirmData').hidden=true;
         request('clearData',{which,confirmed:true},r=>{
           if(isLog && !r.failed){logs.length=0;listLogs()}
+          updateStorageInfo(r);
           el('dataNotice').textContent='已删除 '+r.removed+' 个文件，失败 '+r.failed+' 个';
         });
       };
@@ -574,16 +739,17 @@ dialog{border:2px solid var(--rule);border-radius:2px;max-height:90vh;overflow:a
   el('keepData').onclick=()=>el('confirmData').hidden=true;
   el('persist').onchange=()=>{const persist=el('persist').checked;el('persist').checked=!persist;archivePrefs({persist})};
   el('archive').onchange=()=>archivePrefs({enabled:el('archive').checked});
-  el('logs').onclick = ()=>{
+  function openHistory() {
     el('confirmData').hidden=true;el('dataNotice').textContent='';
-    panel('history','日志与本地数据');archivePrefs({});listLogs();
+    panel('history');archivePrefs({});listLogs();
     request('history',{},r=>{
       const live=new Map(logs.map(row=>[row.id,row]));
       const unsaved=logs.filter(row=>row.sessionOnly || row.logError || !row.id);
       logs.splice(0,logs.length,...unsaved,...r.entries.map(row=>live.get(row.id)||row));
-      logs.length=Math.min(200,logs.length);listLogs();
+      logs.length=Math.min(200,logs.length);updateStorageInfo(r);listLogs();
     });
-  };
+  }
+  el('logs').onclick = openHistory;
   const preset=key=>inputs.get(plan?.mapping.find(r=>r.source===key)?.name)?.value.trim() || '';
   const question = (quick=false)=>({kind:'ask',quick,question:quick?quickText:val('question'),word:preset('text'),sentence:preset('context'),attach:el('attach').checked,history:conversation.slice()});
   const md = window.markdownit?.({html:false,breaks:true,linkify:false});
@@ -631,11 +797,9 @@ dialog{border:2px solid var(--rule);border-radius:2px;max-height:90vh;overflow:a
     if(!ask && !missing.length) return auto?write():say('没有需要填充的字段。');
     const keys=Object.fromEntries(missing.map(row=>[row.name,'f'+namesForPlan.indexOf(row.name)]));
     const data=ask?question(quick):{kind,auto,...plan,keys,values:values()};
-    if(ask) el('controls').disabled = true;
-    else beginFill();
+    beginFill();
     say('等待模型回复…');
     request('ai',{...data,...payload()},r=>{
-      el('controls').disabled = false;
       if (ask) {
         const out=el('output');
         conversation.push({role:'user',content:data.question},{role:'assistant',content:r.reply});
