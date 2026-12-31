@@ -4,6 +4,7 @@ The JSONL file is never rotated or truncated automatically. Only the small
 subset useful for diagnosis is stored; image payloads stay out of the text log.
 """
 import json
+import re
 from uuid import uuid4
 from datetime import datetime
 
