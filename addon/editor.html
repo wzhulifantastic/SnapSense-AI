@@ -24,7 +24,7 @@ dialog{border:2px solid var(--rule);border-radius:2px;max-height:90vh;overflow:a
     .swiss-scroll::-webkit-scrollbar-thumb {
       background: #1c1b1b;
     }
-  
+
 @media(max-width:1060px),(max-height:700px){.mast{padding:7px 12px}.actions{gap:6px}.mast button,.mast select{padding:5px 7px;font-size:12px}.module{padding:5px 10px;min-height:34px}.card-actions{padding:7px 10px}.entry{padding:4px 10px}.identity{gap:9px}.dock{margin:6px 6px 0}}
 @media(max-width:850px){.mast nav{width:100%}.mast nav #mode{margin-left:auto}.mast nav{gap:5px}.module{gap:4px}#count{font-size:11px}.card-actions .actions{margin-left:auto}}
 @media(max-width:730px){.split{grid-template-columns:1fr;grid-auto-rows:minmax(290px,1fr);overflow:auto}#workspace{border-right:0;border-bottom:var(--line)}.module{flex-wrap:wrap}.dock button{padding:0 6px}}
@@ -123,9 +123,18 @@ dialog{border:2px solid var(--rule);border-radius:2px;max-height:90vh;overflow:a
 </dialog>
 <dialog id="panel"><header><h1 id="title"></h1><button id="closePanel">关闭</button></header>
 <fieldset id="settings"><small id="profile">$profile · v$version · $info</small><small class="location">自定义制卡设置和提示词保存后写入<br><code>$settingsPath</code></small><label>牌组<select id="deck">$decks</select></label><label>笔记类型<select id="model">$models</select></label><small id="hint">请选择已有笔记类型</small><p>AI 填充与写入时的自动补齐会发送标注图和所有已填文字，包括手写备注和折叠字段。</p><div id="dest"></div><button id="btn-config">保存设置</button></fieldset>
-<div id="svc"><p>OpenAI 兼容服务 · 密钥由 Windows DPAPI 加密保存在本机。AI 调用可能收费，附图发送整张标注截图。</p><small class="location">服务配置保存在此处，同一 Windows 用户的所有档案共用。<br><code>$providerPath</code></small>Base URL<input id="base" placeholder="https://…/v1">API Key<input type="password" autocomplete="off" id="secret">视觉模型 ID<input id="visionModel" list="names"><datalist id="names"></datalist><button id="models">获取模型</button> <button id="saveSvc" class="primary">保存服务</button> <button id="resetService">清除本机配置</button><div id="confirmReset" hidden><p>删除当前 Windows 用户保存的地址、模型和密钥。所有档案共用，环境变量仍可生效。</p><button id="confirmDelete">确认删除</button> <button id="cancelDelete">取消</button></div></div>
+<div id="svc"><p>OpenAI 兼容服务 · 密钥由 Windows DPAPI 加密保存在本机。AI 调用可能收费，附图发送整张标注截图。请求文字和回复默认保存在本机，可到「日志」关闭或删除。</p><small class="location">服务配置保存在此处，同一 Windows 用户的所有档案共用。<br><code>$providerPath</code></small>Base URL<input id="base" placeholder="https://…/v1">API Key<input type="password" autocomplete="off" id="secret">视觉模型 ID<input id="visionModel" list="names"><datalist id="names"></datalist><button id="models">获取模型</button> <button id="saveSvc" class="primary">保存服务</button> <button id="resetService">清除本机配置</button><div id="confirmReset" hidden><p>删除当前 Windows 用户保存的地址、模型和密钥。所有档案共用，环境变量仍可生效。</p><button id="confirmDelete">确认删除</button> <button id="cancelDelete">取消</button></div></div>
 <div id="instructions"><h3>快速提问</h3><small>点击「快速提问」直接发送这段话，保留输入框草稿。普通提问只用你输入的问题。</small><textarea id="quickText" rows="3"></textarea><h3>目标词与原句</h3><small>仅用于内置词句字段。返回格式由插件自动生成。自定义 AI 要求在制卡设置中填写。</small><textarea id="instruction" rows="6"></textarea><div class="tools"><button id="savePrompts">保存提示词</button></div></div>
-<div id="history"><select id="logIndex" aria-label="选择请求"></select><div id="records"></div><button id="erase">清空日志</button></div><p id="notice"></p></dialog></main>
+<div id="history">
+<label style="display:flex;gap:8px"><input type="checkbox" id="archive" style="width:auto;margin:0">保留 AI 附图的本地 PNG 副本</label>
+<small class="location">仅归档附图请求，包括失败的请求。日志和截图由所有档案共用，未加密，不自动清理。<br><code id="archivePath"></code></small>
+<button id="archiveFolder">打开截图目录</button> <button id="eraseShots">删除归档截图</button>
+<label style="display:flex;gap:8px"><input type="checkbox" id="persist" style="width:auto;margin:0">在本机保留文字日志</label>
+<small class="location">关闭后仅在本次窗口显示新记录，已有文件保留。文字日志包含提示词、已填文字和回复。从文件末尾 4 MiB 最多显示 200 条，完整记录请打开日志文件夹。<br><code id="logPath"></code></small>
+<button id="logFolder">打开日志文件夹</button> <button id="erase">删除全部日志</button>
+<div id="confirmData" hidden><p id="warning"></p><button id="keepData">取消</button> <button id="clearData">确认永久删除</button></div>
+<p id="dataNotice" role="status"></p>
+<select id="logIndex" aria-label="选择请求"></select><div id="records"></div></div><p id="notice"></p></dialog></main>
 <script>
 (() => {
   const el = id => document.getElementById(id);
@@ -134,6 +143,7 @@ dialog{border:2px solid var(--rule);border-radius:2px;max-height:90vh;overflow:a
   const pending = new Map();
   let serial = 0;
   function error(message) {
+    if (el('panel').open && !el('history').hidden && el('archive').dataset.previous!==undefined) el('archive').checked=el('archive').dataset.previous==='true';
     el('settings').disabled = false;
     el('controls').disabled = false;
     if (el('hint').textContent === '正在读取字段…') el('hint').textContent = message;
@@ -145,23 +155,26 @@ dialog{border:2px solid var(--rule);border-radius:2px;max-height:90vh;overflow:a
     const item = pending.get(seq);
     if (!item) return;
     clearTimeout(item.timer);
+    if(item.fill) endFill();
     pending.delete(seq);
     try {
-      if (result.sent) {
-        logs.unshift({...result,time:new Date().toLocaleTimeString(),kind:item.kind});
-        logs.length = Math.min(logs.length,20);
+      if (result.sent || (item.fill && result.attempted)) {
+
+        result.time ||= new Date().toLocaleString(); result.kind ||= item.kind;
+        logs.unshift(result);
+        logs.length = Math.min(logs.length,200);
       }
-      if (result.error && !(item.fill && (result.sent || result.attempted))) error(result.error);
+      if (result.stale) return error(result.error);
+      if (result.error && !(item.fill && (result.sent || result.attempted || result.unconfigured))) error(result.error);
       else item.success(result);
     } catch (e) { error('界面更新失败，' + e.message) }
   };
   function request(action, data, success) {
     const seq = ++serial;
     const timer = setTimeout(() => {
+      if(action==='ai'){say('服务仍在处理，请等待请求结束。');return}
       pending.delete(seq);
-      if (data.kind==='extract') success({error:'AI 请求超时，请检查服务。'});
-      else if (action === 'save') say('暂未收到写入确认，请先在 Anki 浏览器核对，避免重复写入。');
-      else if (action === 'ai') error('AI 请求超时，请稍后重试。');
+      if (action === 'save') say('暂未收到写入确认，请先在 Anki 浏览器核对，避免重复写入。');
       else error('Anki 未响应，请重新选择笔记类型或重开窗口。');
     }, action === 'export' ? 600000 : action === 'ai' ? 100000 : 8000);
     pending.set(seq, {timer, success, fill:data.kind==='extract', kind:data.kind==='ask'?(data.quick?'快速提问':'提问'):data.auto?'填充并制卡':'AI 填充'});
@@ -314,13 +327,14 @@ dialog{border:2px solid var(--rule);border-radius:2px;max-height:90vh;overflow:a
   el('clear').onclick = () => { marks = []; redraw() };
   el('export').onclick = () => request('export',payload(),r => say(r.saved ? '已保存 PNG' : '已取消另存'));
   let activeFirst, namesForPlan=[], plan=null, expanded=false, order=[], names=[];
+  let filling=false;
   const inputs=new Map(), attempted=new Set();
   const isAI=row=>['ai','text','context'].includes(row.source);
   const values=()=>Object.fromEntries([...inputs].map(([name,box])=>[name,box.value.trim()]).filter(([,value])=>value));
-  
+
   function refresh(){
-    el('btn-save').disabled=!plan || !source?.ready;
-    el('extract').disabled=!plan || !source?.ready || !plan.mapping.some(r=>isAI(r) && !inputs.get(r.name).value.trim());
+    el('btn-save').disabled=filling || !plan || !source?.ready;
+    el('extract').disabled=filling || !plan || !source?.ready || !plan.mapping.some(r=>isAI(r) && !inputs.get(r.name).value.trim());
   }
   function fold(){
     const rows=[...el('draft').children];
@@ -352,7 +366,7 @@ dialog{border:2px solid var(--rule);border-radius:2px;max-height:90vh;overflow:a
     }
     el('cardsLabel').textContent='制卡设置'; fold(); refresh();
   }
-  new Sortable(el('draft'),{handle:'.handle',animation:100,filter:()=>el('controls').disabled,onEnd(){
+  new Sortable(el('draft'),{handle:'.handle',animation:100,filter:()=>filling || el('controls').disabled,onEnd(){
     if(!plan || el('controls').disabled) return;
     const map=new Map(plan.mapping.map(r=>[r.name,r]));
     const mapping=[...[...el('draft').children].map(line=>map.get(line.dataset.name)),...plan.mapping.filter(r=>!inputs.has(r.name))];
@@ -440,6 +454,7 @@ dialog{border:2px solid var(--rule);border-radius:2px;max-height:90vh;overflow:a
   const val = id => el(id).value.trim();
   function panel(id,title) {
     for (const part of ['settings','svc','instructions','history']) el(part).hidden = id !== part;
+    el('panel').style.width=id==='history'?'min(740px,94vw)':'';
     el('title').textContent = title;
     el('notice').textContent = '';
     el('panel').showModal();
@@ -484,10 +499,10 @@ dialog{border:2px solid var(--rule);border-radius:2px;max-height:90vh;overflow:a
   el('cancelDelete').onclick=()=>{el('confirmReset').hidden=true};
   el('panel').addEventListener('close',()=>{el('confirmReset').hidden=true});
   el('confirmDelete').onclick=()=>request('resetService',{},()=>{
-    resetChat(); el('secret').value=''; el('names').replaceChildren();
+    attempted.clear(); resetChat(); el('secret').value=''; el('names').replaceChildren();
     el('panel').close(); prefs(); say('已清除本机服务配置。环境变量仍可生效。');
   });
-  el('saveSvc').onclick = ()=>request('provider',serviceData(),()=>{ resetChat(); saved() });
+  el('saveSvc').onclick = ()=>request('provider',serviceData(),()=>{ attempted.clear(); resetChat(); saved() });
   el('attach').onchange=()=>{el('attach').dataset.changed='1'};
   el('savePrompts').onclick = ()=>request('prompts',{prompts:{extract:val('instruction'),json_rule:'',quick:val('quickText')}},saved);
   const index = el('logIndex'), records = el('records');
@@ -501,11 +516,27 @@ dialog{border:2px solid var(--rule);border-radius:2px;max-height:90vh;overflow:a
       heading.textContent = title; body.textContent = value;
       records.append(heading,body);
     }
-    block(row.host+' · '+row.model, (row.image || '无图')+' · 输入 '+(u.prompt_tokens ?? '—')+' / 输出 '+(u.completion_tokens ?? '—')+' tokens');
-    block('发送内容',row.sent);
+    block((row.host||'—')+' · '+(row.model||'—'), (row.image || '无图')+' · 输入 '+(u.prompt_tokens ?? '—')+' / 输出 '+(u.completion_tokens ?? '—')+' tokens');
+    block('请求耗时', (row.elapsed ?? '—')+' s'+(row.code?' · '+row.code:''));
+    if(row.imageId){
+      block('图片编号',row.imageId+' · '+(row.archive || row.archiveError || '未归档'));
+      if(row.thumbnail){
+        const img=document.createElement('img');img.alt='请求附图缩略图';img.style.maxWidth='100%';
+        img.src='data:image/jpeg;base64,'+row.thumbnail;records.append(img);
+      }
+    }
+    if(row.logError) block('本地日志',row.logError);
+    if(row.fieldMap) block('返回键 → Anki 字段',Object.entries(row.fieldMap).map(([key,v])=>key+' → '+v?.field+'（'+(labels[v?.source]||'—')+'）').join('\n'));
+    if(Array.isArray(row.outcomes)) block('字段结果',row.outcomes.join('\n'));
+    function expand(title,value){
+      if(!value)return;
+      const box=document.createElement('details'), heading=document.createElement('summary');
+      heading.textContent=title;box.append(heading,document.createTextNode(value));records.append(box);
+    }
+    expand('实际发送的提示词',row.sent);
     if (row.error) block('错误',row.error);
-    if (row.reply) block('模型回复',row.reply);
-    if (row.reason) block('字段未填入',row.reason);
+    expand('模型原始回复',row.reply);
+
     if (row.usage) {
       const details=document.createElement('details'), summary=document.createElement('summary');
       summary.textContent='用量明细';
@@ -516,14 +547,44 @@ dialog{border:2px solid var(--rule);border-radius:2px;max-height:90vh;overflow:a
   }
   index.onchange=showRecord;
   function listLogs() {
-    index.replaceChildren(...logs.map(r=>new Option(r.time+' · '+r.kind+' · '+(r.error?'失败':r.reason?'未完成':'成功')+' · '+r.model)));
+    index.replaceChildren(...logs.map(r=>new Option(r.time+' · '+r.kind+' · '+(r.error?'失败':r.reason?'未完成':'成功')+' · '+(r.model||'—')+(r.imageId?' · #'+r.imageId:''))));
     index.hidden = !logs.length;
     showRecord();
   }
+  function archivePrefs(data){
+    request('archivePrefs',data,r=>{
+      el('persist').checked=r.persist;el('persist').dataset.previous=String(r.persist);
+      el('archive').dataset.previous=String(r.enabled);el('archive').checked=r.enabled;el('archivePath').textContent=r.folder;el('logPath').textContent=r.logFile;
+    });
+  }
+  for(const [which,folder,erase] of [['logs','logFolder','erase'],['shots','archiveFolder','eraseShots']]){
+    el(folder).onclick=()=>request('openFolder',{which},()=>{});
+    el(erase).onclick=()=>{
+      const isLog=which==='logs';
+      el('warning').textContent=isLog?'永久删除所有档案的文字日志？保留截图和当前对话。':'永久删除所有档案的归档截图？保留日志、Anki 媒体和归档设置。';
+      el('confirmData').hidden=false;el('keepData').focus();
+      el('clearData').onclick=()=>{
+        el('confirmData').hidden=true;
+        request('clearData',{which,confirmed:true},r=>{
+          if(isLog && !r.failed){logs.length=0;listLogs()}
+          el('dataNotice').textContent='已删除 '+r.removed+' 个文件，失败 '+r.failed+' 个';
+        });
+      };
+    };
+  }
+  el('keepData').onclick=()=>el('confirmData').hidden=true;
+  el('persist').onchange=()=>{const persist=el('persist').checked;el('persist').checked=!persist;archivePrefs({persist})};
+  el('archive').onchange=()=>archivePrefs({enabled:el('archive').checked});
   el('logs').onclick = ()=>{
-    listLogs(); el('erase').hidden=false; panel('history','AI 日志 · 最近 20 次');
+    el('confirmData').hidden=true;el('dataNotice').textContent='';
+    panel('history','日志与本地数据');archivePrefs({});listLogs();
+    request('history',{},r=>{
+      const live=new Map(logs.map(row=>[row.id,row]));
+      const unsaved=logs.filter(row=>row.sessionOnly || row.logError || !row.id);
+      logs.splice(0,logs.length,...unsaved,...r.entries.map(row=>live.get(row.id)||row));
+      logs.length=Math.min(200,logs.length);listLogs();
+    });
   };
-  el('erase').onclick = ()=>{logs.length=0;listLogs()};
   const preset=key=>inputs.get(plan?.mapping.find(r=>r.source===key)?.name)?.value.trim() || '';
   const question = (quick=false)=>({kind:'ask',quick,question:quick?quickText:val('question'),word:preset('text'),sentence:preset('context'),attach:el('attach').checked,history:conversation.slice()});
   const md = window.markdownit?.({html:false,breaks:true,linkify:false});
@@ -538,7 +599,30 @@ dialog{border:2px solid var(--rule);border-radius:2px;max-height:90vh;overflow:a
     row.append(title,body);
     return row;
   }
+  const editedDuringFill=new Set();
+  el('draft').addEventListener('input',event=>{
+    if(filling) editedDuringFill.add(event.target);
+  });
+  function beginFill(){
+    filling=true;
+    editedDuringFill.clear();
+    for(const node of el('controls').querySelectorAll('button,input,select,textarea')){
+      if(node.disabled || node.id==='more' || el('draft').contains(node)) continue;
+      node.dataset.fillLock='1';node.disabled=true;
+    }
+    el('stage').style.pointerEvents='none';
+    refresh();
+  }
+  function endFill(){
+    filling=false;
+    for(const node of document.querySelectorAll('[data-fill-lock]')){
+      delete node.dataset.fillLock;node.disabled=false;
+    }
+    el('stage').style.pointerEvents='';
+    refresh();
+  }
   function ai(kind,auto=false,quick=false) {
+    if(filling)return;
     const ask = kind==='ask';
     if (( !ask || el('attach').checked ) && !source?.ready) return error('请先添加截图，纯文字提问可取消附图。');
     if (ask && !(quick?quickText:val('question'))) return error(quick?'请先在提示词中填写快速提问。':'请输入问题。');
@@ -548,7 +632,8 @@ dialog{border:2px solid var(--rule);border-radius:2px;max-height:90vh;overflow:a
     if(!ask && !missing.length) return auto?write():say('没有需要填充的字段。');
     const keys=Object.fromEntries(missing.map(row=>[row.name,'f'+namesForPlan.indexOf(row.name)]));
     const data=ask?question(quick):{kind,auto,...plan,keys,values:values()};
-    el('controls').disabled = true;
+    if(ask) el('controls').disabled = true;
+    else beginFill();
     say('等待模型回复…');
     request('ai',{...data,...payload()},r=>{
       el('controls').disabled = false;
@@ -564,27 +649,37 @@ dialog{border:2px solid var(--rule);border-radius:2px;max-height:90vh;overflow:a
       }
       if(snapshot!==plan || source!==photo) return;
       const failures=[];
+      if(r.error){
+        if(!r.unconfigured) for(const row of missing) attempted.add(identity(row));
+        failures.push([missing[0].name,r.error]);
+      }else r.outcomes=[];
       const reasons=new Map([['unclear_instruction','生成要求不明确，请编辑提示词'],['not_found','未找到'],['unclear','看不清'],['unsupported','无法处理']]);
-      for(const row of missing){
+      if(!r.error) for(const row of missing){
         attempted.add(identity(row));
         const box=inputs.get(row.name), item=r.fields?.[keys[row.name]];
-        if(box.value.trim()) continue;
+        if(editedDuringFill.has(box) || box.value.trim()){r.outcomes.push(row.name+' · 保留手改');continue}
         const value=typeof item?.value==='string'?item.value.trim():'';
-        if(value && !item.reason){box.value=value;continue}
+        const valid=item && typeof item==='object' && Object.keys(item).length===1;
+        if(valid && value && !('reason' in item)){box.value=value;r.outcomes.push('✓ '+row.name+' · 已生成');continue}
         let detail='返回格式不正确';
         if(item===undefined) detail='模型遗漏了此字段';
-        else if(item?.reason) detail=reasons.get(item.reason) || '模型未能完成要求';
-        else if(typeof item?.value==='string') detail='模型返回了空文字';
+        else if(valid && typeof item?.reason==='string') detail=reasons.get(item.reason) || '未知错误码';
+        else if(valid && typeof item?.value==='string') detail='模型返回了空文字';
+        r.outcomes.push('× '+row.name+' · '+(r.error||detail));
         failures.push([row.name,r.error || detail]);
       }
       refresh();
-      if(!failures.length){if(auto)write();else say('已填充，可编辑后写入。');return}
-      const message=failures.map(([name,reason])=>name+' · '+reason).join('\n');
-      if(logs[0] && r.sent)logs[0].reason=message;
-      say(message+' · 详见日志');
+      if(!failures.length){
+        if(auto && !editedDuringFill.size)write();
+        else say(editedDuringFill.size?'已保留手动修改，请确认后写入。':'已填充，可编辑后写入。');
+        return;
+      }
+      const message=r.error || failures.map(([name,reason])=>name+' · '+reason).join('\n');
+      r.reason=message;
+      say(message+(r.unconfigured?'':' · 详见日志'));
       const edit=()=>reveal(failures[0][0]);
       if(!auto){edit();return}
-      el('failureTitle').textContent=failures.length===missing.length?'AI 未能填充字段':'部分内容未生成';
+      el('failureTitle').textContent=r.error || failures.length===missing.length?'AI 未能填充字段':'部分内容未生成';
       el('why').textContent=message+'\n\n已保留其他内容。直接保存会将缺失项留空。';
       el('editDraft').onclick=()=>{el('failure').close();edit()};
       el('saveAnyway').onclick=()=>{el('failure').close();if(source===photo && snapshot===plan)write()};

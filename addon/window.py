@@ -1,10 +1,12 @@
 import json
 import re
+import os
+from time import monotonic
 from .version import VERSION
 from collections import deque
 from aqt.qt import QTimer
 from .picker import Picker
-from . import vision
+from . import vision, history as journal
 from html import escape
 from pathlib import Path
 from secrets import token_hex
@@ -243,20 +245,14 @@ class ScreenshotWindow(QDialog):
         defaults = json.loads((ROOT/'config.json').read_text('utf8'))['prompts']
         config = mw.addonManager.getConfig(PACKAGE) or {}
         prefs = defaults | config.get('prompts', {})
-        if config.get('prompt_version', 0) < 2:
-            text = prefs['extract']
-            if text == vision.LEGACY_EXTRACT:
-                text = defaults['extract']
-            elif vision.JSON_RULE not in text:
-                text = text.rstrip() + '\n' + vision.JSON_RULE
-            saved = config.setdefault('prompts', {})
-            saved['extract'] = text
-            saved.pop('free', None)
-            config['prompt_version'] = 2
-            mw.addonManager.writeConfig(PACKAGE, config)
-            prefs['extract'] = text
-        else:
-            prefs.pop('free', None)
+        # Read old prompt formats without changing saved user preferences.
+        text = prefs['extract'].strip()
+        suffix = prefs.get('json_rule') or vision.JSON_RULE
+        if text.endswith(suffix):
+            text = text[:-len(suffix)].rstrip()
+        if text == vision.LEGACY_EXTRACT or text == vision.V1_DEFAULT:
+            text = defaults['extract']
+        prefs.update(extract=text, json_rule='')
         return prefs
 
     def start_ai(self, msg, seq):
@@ -270,6 +266,10 @@ class ScreenshotWindow(QDialog):
         else:
             url,model,key = vision.load()
             if not url or not model:
+                if kind == 'extract' and msg.get('auto'):
+                    reply = dict(unconfigured=True, error='未配置 AI 服务，可直接保存已填内容。')
+                    self.web.eval(f'window.shotReply({seq}, {json.dumps(reply)})')
+                    return
                 raise ValueError('请先在 AI 服务中配置地址和模型。')
             settings = vision.base_url(url),model,key
             if kind == 'extract':
@@ -279,20 +279,45 @@ class ScreenshotWindow(QDialog):
             text = vision.prompt(msg,self.prompts())
             if kind == 'extract' or msg['attach']:
                 image = self.marked(msg)
+        prefs = mw.addonManager.getConfig(PACKAGE) or {}
+        archive = bool(prefs.get('archive_ai_images', False))
+        started = monotonic()
         def done(job):
             self.busy = False
-            if self.web is None or self.profile != self.backend.profile():
-                return
+            active = self.web is not None and self.profile == self.backend.profile()
             try:
                 result = job.result()
             except Exception:
                 result = dict(attempted=True, error='请求失败，请检查 Anki 网络组件与服务配置。')
+            result['elapsed'] = round(monotonic()-started, 2)
+            if active and kind == 'extract':
+                try:
+                    current = self.backend.mapping(msg['model'])
+                    if not current['saved'] or current['mapping'] != msg['mapping'] or not self.preview or msg['url'] != f'/_addons/{PACKAGE}/preview/{self.preview.name}':
+                        raise ValueError()
+                except Exception:
+                    result.update(stale=True,error='截图或字段已变化，已忽略旧结果。请重新确认设置。')
+            if kind in ('ask', 'extract'):
+                journal.describe(result, msg)
+                thumbnail = result.pop('thumbnail', None)
+                try:
+                    result = journal.redact(result, settings[2])
+                    if prefs.get('persist_ai_logs', True):
+                        journal.append(result)
+                    else:
+                        result['sessionOnly'] = True
+                except (OSError, ValueError, RecursionError):
+                    result['logError'] = '日志未保存，请检查磁盘空间和权限。'
+                if thumbnail:
+                    result['thumbnail'] = thumbnail
+            if not active:
+                return
             self.web.eval(f'window.shotReply({seq}, {json.dumps(result)})')
             if self.original is None and self.queue:
                 self.advance()
         self.busy = True
         try:
-            mw.taskman.run_in_background(lambda: vision.run(settings,kind,text,image,history),done)
+            mw.taskman.run_in_background(lambda: vision.run(settings,kind,text,image,history,archive),done)
         except Exception:
             self.busy = False
             raise
@@ -302,6 +327,26 @@ class ScreenshotWindow(QDialog):
             if not self.web or self.busy or self.profile != self.backend.profile() or not mw.col:
                 raise ValueError('正在写入或档案已切换，请稍后重试。')
             action = msg['action']
+            if action == 'archivePrefs':
+                config = mw.addonManager.getConfig(PACKAGE) or {}
+                if type(msg.get('enabled')) is bool:
+                    config['archive_ai_images'] = msg['enabled']
+                    mw.addonManager.writeConfig(PACKAGE,config)
+                if type(msg.get('persist')) is bool:
+                    config['persist_ai_logs'] = msg['persist']
+                    mw.addonManager.writeConfig(PACKAGE,config)
+                return dict(persist=config.get('persist_ai_logs',True),enabled=bool(config.get('archive_ai_images',False)),folder=str(vision.ARCHIVE),logFile=str(journal.LOG_FILE))
+            if action == 'history':
+                return dict(entries=journal.load())
+            if action in ('openFolder', 'clearData'):
+                folder = {'logs':journal.LOG_DIR, 'shots':vision.ARCHIVE}[msg['which']]
+                if action == 'clearData':
+                    if msg.get('confirmed') is not True:
+                        raise ValueError('请确认删除。')
+                    return journal.clear(msg['which'])
+                folder.mkdir(parents=True, exist_ok=True)
+                os.startfile(str(folder))
+                return dict(ok=True)
             if action == 'preferences':
                 base,model,key = vision.load()
                 return dict(base=base, model=model, stored=bool(key), prompts=self.prompts(), defaultRule=vision.JSON_RULE)

@@ -1,8 +1,4 @@
-"""Native collection access.
-
-The standalone editor uses AnkiConnect. Inside Anki we can use the
-collection directly, so no HTTP bridge or second add-on is required.
-"""
+"""Create new notes through the active Anki collection."""
 from aqt import mw
 PACKAGE = __name__.split(".")[0]
 from html import escape
@@ -80,6 +76,8 @@ class NativeBackend:
             raise ValueError('请先选择牌组。')
         if mw.col.decks.by_name(deck).get('dyn'):
             raise ValueError('筛选牌组不能直接添加笔记，请选择普通牌组。')
+        if (mw.col.models.by_name(model) or {}).get('type') == 1:
+            raise ValueError('请选择非填空笔记类型。')
         issue = mapping_problem(mapping, self.fields(model))
         if issue:
             raise ValueError(issue)
@@ -131,8 +129,29 @@ def add_draft(col, deck, model, mapping, values, jpeg):
         raise ValueError(f'该笔记类型已有相同的首字段「{first}」，请在 Anki 浏览器核对。未重复写入。')
     if state != 0:
         raise ValueError('笔记未通过 Anki 字段检查，请检查笔记类型和映射。')
+    # Standard notetypes expose Anki's cached template field requirements.
+    requirements = kind.get('req') or []
+    def matches(req):
+        _, mode, ords = req
+        present = [bool(note.fields[i].strip()) for i in ords]
+        return all(present) if mode == 'all' else any(present) if mode == 'any' else False
+    if requirements and not any(map(matches, requirements)):
+        raise ValueError('当前内容无法生成卡片，请检查正面模板所需字段。')
+    created = False
     if image:
+        existed = col.media.have(filename)
         actual = col.media.write_data(filename, jpeg)
         note[image] = f'<img src="{escape(actual, quote=True)}">'
-    changes = col.add_note(note, target['id'])
+        created = not existed and actual == filename
+    try:
+        changes = col.add_note(note, target['id'])
+    except Exception:
+        # Never remove reused files, or media referenced by a partially saved note.
+        if created and not note.id:
+            try:
+                if not col.db.scalar('select 1 from notes where instr(flds, ?) > 0 limit 1', filename):
+                    col.media.trash_files([filename])
+            except Exception:
+                pass  # Leave uncertain files for Anki's Check Media.
+        raise
     return changes, note.id

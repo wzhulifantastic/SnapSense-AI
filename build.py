@@ -5,7 +5,7 @@ from hashlib import sha256
 from runpy import run_path
 
 ROOT = Path(__file__).resolve().parent
-FILES = "manifest.json config.json __init__.py backend.py window.py editor.html picker.py vision.py schemas.py markdown-it.min.js markdown-it.LICENSE Sortable.min.js Sortable.LICENSE field_config.py version.py".split()
+FILES = "manifest.json config.json __init__.py backend.py window.py editor.html picker.py vision.py history.py markdown-it.min.js markdown-it.LICENSE Sortable.min.js Sortable.LICENSE field_config.py version.py".split()
 
 
 def build():
