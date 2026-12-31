@@ -5,36 +5,59 @@ from datetime import datetime
 import ctypes as c
 import json
 import os
+import re
 from pathlib import Path
 from urllib.parse import urlsplit
 from aqt.qt import QBuffer, QIODevice
 
 
-LOCAL = Path(os.getenv('LOCALAPPDATA', Path.home()))
-PROFILE = LOCAL / 'SnapSense AI' / 'provider.json'
-LEGACY_PROFILE = LOCAL / 'AnkiShot' / 'provider.json'
-
-
-MIGRATION_DONE = PROFILE.with_name('.migration-complete')
+USER_FILES = Path(__file__).parent / 'user_files'
+PROFILE = USER_FILES / 'provider.json'
+ARCHIVE = USER_FILES / 'Screenshots'
+LOG_FILE = USER_FILES / 'logs' / 'ai-history.jsonl'
+SHOT_NAME = re.compile(r'[0-9]{8}-[0-9]{6}-[0-9]{6}-[0-9a-f]{16}[.]png')
+LOCAL = Path(os.getenv('LOCALAPPDATA') or Path.home())
+PREVIOUS = LOCAL / 'SnapSense AI'
+MIGRATION_DONE = USER_FILES / '.local-data-migrated'
 
 
 def clear_service():
-    # Do not reimport a second, older key after an explicit reset.
-    PROFILE.parent.mkdir(parents=True, exist_ok=True)
-    MIGRATION_DONE.touch(exist_ok=True)
+    check_directory(USER_FILES)
+    USER_FILES.mkdir(parents=True, exist_ok=True)
+    (USER_FILES / '.migration-complete').touch(exist_ok=True)
     PROFILE.unlink(missing_ok=True)
 
 
-def migrate_service():
-    # Windows rename is atomic and refuses to overwrite an existing destination.
-    if PROFILE.exists() or MIGRATION_DONE.exists() or not LEGACY_PROFILE.is_file() or LEGACY_PROFILE.is_symlink():
+def _move_previous(source, target):
+    # Windows rename refuses to replace an existing destination.
+    if target.exists() or target.is_symlink() or not source.is_file() or source.is_symlink():
         return
+    check_directory(source.parent)
+    check_directory(target.parent)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    source.rename(target)
+
+
+def migrate_data():
+    check_directory(USER_FILES)
+    if MIGRATION_DONE.exists():
+        return
+    USER_FILES.mkdir(parents=True, exist_ok=True)
     try:
-        PROFILE.parent.mkdir(parents=True, exist_ok=True)
-        LEGACY_PROFILE.rename(PROFILE)
+        if not (USER_FILES / '.migration-complete').exists():
+            _move_previous(PREVIOUS / PROFILE.name, PROFILE)
+            if not (PREVIOUS / '.migration-complete').exists():
+                _move_previous(LOCAL / 'AnkiShot' / PROFILE.name, PROFILE)
+        _move_previous(PREVIOUS / 'logs' / LOG_FILE.name, LOG_FILE)
+        old = PREVIOUS / ARCHIVE.name
+        if old.is_dir():
+            check_directory(old)
+            for path in old.iterdir():
+                if SHOT_NAME.fullmatch(path.name):
+                    _move_previous(path, ARCHIVE / path.name)
+        MIGRATION_DONE.touch()
     except OSError as exc:
-        if not PROFILE.exists():
-            raise ValueError('无法迁移旧版 AI 服务配置，请检查目录权限或手动移动 provider.json。') from exc
+        raise ValueError('旧数据迁移未完成，请检查目录权限或将剩余文件手动移到插件的 user_files 目录。') from exc
 
 
 class Blob(c.Structure):
@@ -57,7 +80,7 @@ def protect(raw, decrypt=False):
 
 
 def load():
-    migrate_service()
+    migrate_data()
     try:
         data = json.loads(PROFILE.read_text(encoding='utf8'))
         return data['base'], data['model'], protect(base64.b64decode(data['key']), True).decode()
@@ -112,9 +135,6 @@ V1_DEFAULT = '按阅读顺序抄录用户标记的词或连续短语到 text。�
 LEGACY_EXTRACT = '按原文提取高亮、下划线或框出的目标词组及所在完整原句，保留词形和标点。跨行的多笔标记可能属于同一短语。无明确标记时保留可读原文供选择。不要翻译。'
 
 
-ARCHIVE = PROFILE.parent / 'Screenshots'
-
-
 def check_directory(folder):
     for path in (folder.parent, folder):
         if path.is_symlink() or (path.exists() and getattr(path.lstat(), 'st_file_attributes', 0) & 0x400):
@@ -122,7 +142,7 @@ def check_directory(folder):
 
 
 def archive_png(data, result):
-    # Exclusive creation, outside both the add-on and the synced collection.
+    # Exclusive creation, outside the synced collection.
     try:
         check_directory(ARCHIVE)
         ARCHIVE.mkdir(parents=True, exist_ok=True)

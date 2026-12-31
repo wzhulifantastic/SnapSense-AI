@@ -37,4 +37,4 @@ Copyright (C) 2026 SnapSense AI contributors. 本项目使用 [GNU AGPL-3.0-only
 
 拖动排序使用 [SortableJS 1.15.6](https://github.com/SortableJS/Sortable/tree/1.15.6)，遵循 [MIT 许可](addon/Sortable.LICENSE)。
 
-文字日志默认开启，可在「日志」关闭。文件保存在 %LOCALAPPDATA%\SnapSense AI\logs\ai-history.jsonl，截图归档默认关闭。可在「日志」分别打开两个目录或删除对应文件。文件不自动清理。
+文字日志默认开启，可在「日志」关闭。服务配置、文字日志和归档截图分别保存在插件目录的 user_files/provider.json、user_files/logs/ 和 user_files/Screenshots/。截图归档默认关闭。可在「日志」分别打开两个目录或删除对应文件。文件不自动清理。

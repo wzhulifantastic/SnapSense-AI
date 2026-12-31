@@ -4,16 +4,15 @@ The JSONL file is never rotated or truncated automatically. Only the small
 subset useful for diagnosis is stored; image payloads stay out of the text log.
 """
 import json
-import re
 from uuid import uuid4
 from datetime import datetime
 
 from . import vision
 
 
-LOG_DIR = vision.ARCHIVE.parent / 'logs'
-LOG_FILE = LOG_DIR / 'ai-history.jsonl'
-SHOT_NAME = re.compile(r'^\d{8}-\d{6}-\d{6}-[0-9a-f]{16}\.png$')
+LOG_FILE = vision.LOG_FILE
+LOG_DIR = LOG_FILE.parent
+SHOT_NAME = vision.SHOT_NAME
 ENTRY_KEYS = (
     'id', 'time', 'kind', 'host', 'model', 'elapsed', 'code', 'stage',
     'httpStatus', 'image', 'imageId', 'archive', 'archiveError', 'sent',
