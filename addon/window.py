@@ -12,10 +12,23 @@ from pathlib import Path
 from secrets import token_hex
 from aqt import mw
 from aqt.operations import CollectionOp
-from aqt.qt import QApplication, QDialog, QVBoxLayout, Qt, QBuffer, QIODevice
+from aqt.qt import QApplication, QDialog, QVBoxLayout, Qt, QBuffer, QIODevice, QEvent
 from aqt.qt import QColor, QPainter, QPainterPath, QPen, QRectF, QImage, QFileDialog
 from aqt.webview import AnkiWebView
 from .backend import NativeBackend, add_draft
+
+_EDIT_KEYS = frozenset({
+    Qt.Key.Key_Backspace,
+    Qt.Key.Key_Delete,
+    Qt.Key.Key_Left,
+    Qt.Key.Key_Right,
+    Qt.Key.Key_Up,
+    Qt.Key.Key_Down,
+    Qt.Key.Key_Home,
+    Qt.Key.Key_End,
+    Qt.Key.Key_PageUp,
+    Qt.Key.Key_PageDown,
+})
 
 ROOT = Path(__file__).parent
 PACKAGE = __name__.split('.')[0]
@@ -86,6 +99,9 @@ class ScreenshotWindow(QDialog):
         self.preview = self.original = None
         self.busy = False
         self.web = AnkiWebView(self, title='SnapSense AI · 截图制卡')
+        self._web_proxy = None
+        self.web.installEventFilter(self)
+        self.web.loadFinished.connect(self._bind_web_filter)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0,0,0,0)
         layout.addWidget(self.web)
@@ -100,6 +116,47 @@ class ScreenshotWindow(QDialog):
         self.delay.timeout.connect(self.grab_desktop)
         self.clip.dataChanged.connect(self.changed)
         self.render()
+
+    def _bind_web_filter(self, *_):
+        if self.web is None:
+            return
+        proxy = self.web.focusProxy()
+        if proxy is not None and proxy is not self._web_proxy:
+            proxy.installEventFilter(self)
+            self._web_proxy = proxy
+
+    def eventFilter(self, obj, event):
+        if event.type() == QEvent.Type.ShortcutOverride:
+            mods = event.modifiers() & ~Qt.KeyboardModifier.KeypadModifier
+            allowed_mods = (
+                Qt.KeyboardModifier.NoModifier,
+                Qt.KeyboardModifier.ShiftModifier,
+                Qt.KeyboardModifier.ControlModifier,
+                Qt.KeyboardModifier.ControlModifier | Qt.KeyboardModifier.ShiftModifier,
+            )
+            if event.key() in _EDIT_KEYS and mods in allowed_mods:
+                event.accept()
+                return True
+        return super().eventFilter(obj, event)
+
+    def keyPressEvent(self, event):
+        if event.key() in (
+            Qt.Key.Key_Return,
+            Qt.Key.Key_Enter,
+            Qt.Key.Key_Left,
+            Qt.Key.Key_Right,
+            Qt.Key.Key_Up,
+            Qt.Key.Key_Down,
+        ):
+            event.ignore()
+            return
+        super().keyPressEvent(event)
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        self._bind_web_filter()
+        if self.web is not None:
+            self.web.setFocus()
 
     def render(self):
         page = (ROOT/'editor.html').read_text(encoding='utf8')
@@ -129,6 +186,7 @@ class ScreenshotWindow(QDialog):
         library = (ROOT/'markdown-it.min.js').read_text(encoding='utf8')
         library += '\n;' + (ROOT/'Sortable.min.js').read_text(encoding='utf8')
         self.web.stdHtml('<script>'+library+'\n</script>'+page, default_css=False)
+        self._bind_web_filter()
 
     def clear_image(self):
         if self.preview:
@@ -199,6 +257,8 @@ class ScreenshotWindow(QDialog):
         self.restoreGeometry(self.home_geometry)
         self.raise_()
         self.activateWindow()
+        self._bind_web_filter()
+        self.web.setFocus()
         if image is None:
             self.notify(error or '已取消截图')
         else:
@@ -452,4 +512,5 @@ class ScreenshotWindow(QDialog):
         if self.web is not None:
             self.web.cleanup()
             self.web = None
+        self._web_proxy = None
         super().done(result)

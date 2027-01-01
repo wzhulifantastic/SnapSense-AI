@@ -71,6 +71,7 @@ class NativeBackend:
             valid = valid and all(not name or name in fields for name in saved.values())
         return dict(fields=fields, mapping=mapping, saved=valid)
 
+
     def configure(self, deck, model, mapping):
         if deck not in self.decks():
             raise ValueError('请先选择牌组。')
@@ -86,6 +87,42 @@ class NativeBackend:
         prefs.update(deck=deck, model=model)
         prefs.setdefault('plans', {})[model] = mapping
         mw.addonManager.writeConfig(PACKAGE, config)
+
+
+def _can_render_a_card(col, note, kind):
+    """Ask Anki's template renderer whether this unsaved note can make a card.
+
+    ``kind['req']`` is legacy cached data and can be stale, so it is not used.
+    Other failures fail open here; saving still goes through ``add_note``.
+    """
+    try:
+        backend = getattr(col, '_backend', None)
+        render = getattr(backend, 'render_uncommitted_card', None)
+        if render is None:
+            return True
+        proto = backend.get_notetype(kind['id'])
+        templates = getattr(proto, 'templates', [])
+        if not templates:
+            return True
+        backend_note = note._to_backend_note()
+        for template in templates:
+            try:
+                response = render(
+                    note=backend_note,
+                    card_ord=int(getattr(template, 'ord', 0) or 0),
+                    template=template,
+                    fill_empty=False,
+                    partial_render=False,
+                )
+            except Exception:
+                return True
+            if not getattr(response, 'is_empty', True):
+                return True
+        return False
+    except Exception:
+        return True
+
+
 
 
 def add_draft(col, deck, model, mapping, values, jpeg):
@@ -129,13 +166,7 @@ def add_draft(col, deck, model, mapping, values, jpeg):
         raise ValueError(f'该笔记类型已有相同的首字段「{first}」，请在 Anki 浏览器核对。未重复写入。')
     if state != 0:
         raise ValueError('笔记未通过 Anki 字段检查，请检查笔记类型和映射。')
-    # Standard notetypes expose Anki's cached template field requirements.
-    requirements = kind.get('req') or []
-    def matches(req):
-        _, mode, ords = req
-        present = [bool(note.fields[i].strip()) for i in ords]
-        return all(present) if mode == 'all' else any(present) if mode == 'any' else False
-    if requirements and not any(map(matches, requirements)):
+    if not _can_render_a_card(col, note, kind):
         raise ValueError('当前内容无法生成卡片，请检查正面模板所需字段。')
     created = False
     if image:

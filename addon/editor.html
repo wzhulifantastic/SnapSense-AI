@@ -12,6 +12,10 @@ button,input,select,textarea{font:inherit;color:inherit;background:var(--paper);
 #cardbar{flex:none;border-top:var(--line)}#draft{overflow:auto;max-height:32vh}.entry{display:grid;grid-template-columns:18px minmax(76px,12%) 1fr;align-items:center;gap:9px;padding:5px 16px}.entry+.entry{border-top:var(--line)}.entry:hover,.entry:focus-within{background:var(--low)}.entry span{overflow-wrap:anywhere;font-size:13px;font-weight:600}.handle{cursor:grab}.entry textarea{border:0;padding:1px 3px;background:transparent;line-height:20px;min-height:22px}.entry textarea:focus{outline-offset:0}.sortable-ghost{opacity:.35}.card-actions{justify-content:flex-end;flex-wrap:wrap;padding:10px 16px;background:var(--low);border-top:var(--line)}#count{margin-right:auto}#status{color:var(--blue);flex:1;max-height:44px;overflow:auto;overflow-wrap:anywhere;font-size:13px}#status:empty{display:none}
 dialog{color:var(--ink);background:var(--paper);width:min(580px,94vw);padding:20px}dialog::backdrop{background:#1c1b1b55}dialog header{justify-content:space-between;margin-bottom:12px}dialog label{display:grid;grid-template-columns:86px 1fr;align-items:center;margin:8px 0}dialog input,dialog textarea,dialog select{width:100%;margin:5px 0 10px}dialog .card-actions{margin-top:12px}.location{display:block;overflow-wrap:anywhere;margin:8px 0}#records{overflow:auto;max-height:53vh;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text}#records>div{margin-bottom:14px}#records strong{color:var(--blue)}
 dialog{border:2px solid var(--rule);border-radius:2px;max-height:90vh;overflow:auto}#panel{width:min(690px,94vw)}
+#fillNotice{position:fixed;right:18px;bottom:18px;z-index:40;width:min(460px,calc(100vw - 36px));padding:14px 16px;border:var(--line);background:var(--paper);box-shadow:6px 6px 0 rgba(28,27,27,.16);display:flex;gap:14px;align-items:flex-start}
+#fillNotice strong{display:block;margin-bottom:5px;font:600 12px var(--mono);color:var(--red)}
+#fillNotice p{margin:0;white-space:pre-line;line-height:1.55;overflow-wrap:anywhere}
+#fillNotice button{flex:none}
 #dest>div{display:grid;grid-template-columns:minmax(60px,1fr) minmax(106px,30%) minmax(100px,25%);gap:8px;align-items:center;border-top:1px solid #d5d5cb;padding:7px 0}
 #promptText{line-height:1.65;max-height:45vh}#promptField,#why{overflow-wrap:anywhere}#why{white-space:pre-wrap;max-height:55vh;overflow:auto}#promptEditor small{margin-right:auto}
 .swiss-scroll::-webkit-scrollbar {
@@ -148,9 +152,9 @@ dialog{border:2px solid var(--rule);border-radius:2px;max-height:90vh;overflow:a
 <span>01</span>
 <h2>截图画布</h2>
 </div>
-<span id="size"></span><button disabled="" id="export">另存 PNG</button></div>
+<span id="size"></span><button disabled="" id="export">另存 PNG</button><button disabled="" id="enlarge">放大编辑</button></div>
 
-<div class="canvas-wrap"><button disabled="" id="btn-remove">丢弃此图</button><div class="canvas-tools"><div class="dock"><button aria-label="矩形" aria-pressed="true" data-tool="rect" title="矩形"><svg aria-hidden="true" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24" width="17"><path d="M3 5h18v14H3z"></path></svg></button><button aria-label="荧光笔" data-tool="highlight" title="荧光笔"><svg aria-hidden="true" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24" width="17"><path d="M5 13L16 2l6 6-11 11zM6 14l-4 5h6l2-2M3 22h17"></path></svg></button><button aria-label="画线" data-tool="line" title="画线"><svg aria-hidden="true" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24" width="17"><path d="M4 16L17 3l4 4L8 20l-5 1zM14 6l4 4"></path></svg></button><button aria-label="撤销" disabled="" id="undo" title="撤销"><svg aria-hidden="true" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24" width="17"><path d="M8 4l-6 6 6 6M3 10h11q7 0 7 9"></path></svg></button><button aria-label="清空标注" disabled="" id="clear" title="清空标注"><svg aria-hidden="true" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24" width="17"><path d="M3 6h18M9 6V3h6v3M5 6l2 15h10l2-15M10 10v7m4-7v7"></path></svg></button><button disabled="" id="enlarge">放大编辑</button></div></div><div id="stage"><small id="empty">截图后拖动鼠标标注</small><canvas hidden="" id="photo"></canvas></div><div class="tools" id="zoomControls"><span>缩放</span><button id="zoomOut">缩小 −</button><output id="zoomLabel">适应窗口</output><button id="zoomIn">放大 +</button><button id="zoomFit">适应窗口</button><small>Esc 返回 · 可滚动查看局部</small></div></div>
+<div class="canvas-wrap"><button disabled="" id="btn-remove">丢弃此图</button><div class="canvas-tools"><div class="dock"><button aria-label="矩形" aria-pressed="true" data-tool="rect" title="矩形"><svg aria-hidden="true" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24" width="17"><path d="M3 5h18v14H3z"></path></svg></button><button aria-label="荧光笔" data-tool="highlight" title="荧光笔"><svg aria-hidden="true" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24" width="17"><path d="M5 13L16 2l6 6-11 11zM6 14l-4 5h6l2-2M3 22h17"></path></svg></button><button aria-label="画线" data-tool="line" title="画线"><svg aria-hidden="true" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24" width="17"><path d="M4 16L17 3l4 4L8 20l-5 1zM14 6l4 4"></path></svg></button><button aria-label="撤销" disabled="" id="undo" title="撤销"><svg aria-hidden="true" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24" width="17"><path d="M8 4l-6 6 6 6M3 10h11q7 0 7 9"></path></svg></button><button aria-label="清空标注" disabled="" id="clear" title="清空标注"><svg aria-hidden="true" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24" width="17"><path d="M3 6h18M9 6V3h6v3M5 6l2 15h10l2-15M10 10v7m4-7v7"></path></svg></button></div></div><div id="stage"><small id="empty">截图后拖动鼠标标注</small><canvas hidden="" id="photo"></canvas></div><div class="tools" id="zoomControls"><span>缩放</span><button id="zoomOut">缩小 −</button><output id="zoomLabel">适应窗口</output><button id="zoomIn">放大 +</button><button id="zoomFit">适应窗口</button><small>Esc 返回 · 可滚动查看局部</small></div></div>
 </section>
 
 <section id="chat">
@@ -165,7 +169,7 @@ dialog{border:2px solid var(--rule);border-radius:2px;max-height:90vh;overflow:a
 
 <div class="swiss-scroll" id="output"></div>
 
-<div class="composer"><textarea aria-label="输入问题" id="question" placeholder="回车提问，Shift 或 Alt + 回车换行" rows="1"></textarea><div class="tools"><label style="display:flex;gap:6px"><input checked="" id="attach" style="width:auto" title="提问会附带已填词句和本图的文字对话，换图后重置。此选项只控制附图。" type="checkbox"/>提问附带标注图</label><button id="quick" style="margin-left:auto">快速提问</button><button class="primary" id="ask">提问</button></div></div>
+<div class="composer"><textarea aria-label="输入问题" id="question" placeholder="回车提问，Shift 或 Alt + 回车换行" rows="1"></textarea><div class="tools"><label style="display:flex;gap:6px"><input checked="" id="attach" style="width:auto" title="提问会附带已填草稿字段和本图的文字对话，换图后重置。此选项只控制附图。" type="checkbox"/>提问附带标注图</label><button id="quick" style="margin-left:auto">快速提问</button><button class="primary" id="ask">提问</button></div></div>
 </section>
 </div>
 
@@ -193,6 +197,7 @@ dialog{border:2px solid var(--rule);border-radius:2px;max-height:90vh;overflow:a
 </div></div>
 </section>
 </fieldset>
+<aside id="fillNotice" hidden="" role="alert"><div><strong id="fillNoticeTitle">已保留现有内容</strong><p id="fillNoticeText"></p></div><button id="fillNoticeClose" type="button">知道了</button></aside>
 <dialog id="failure"><h2 id="failureTitle">部分内容未生成</h2><p id="why"></p><div class="card-actions"><button id="editDraft" autofocus>手动修改</button><button id="saveAnyway" class="primary">直接保存</button></div></dialog>
 <dialog id="promptEditor" aria-labelledby="promptField">
 <h2 id="promptField"></h2>
@@ -234,7 +239,7 @@ dialog{border:2px solid var(--rule);border-radius:2px;max-height:90vh;overflow:a
 <div class="editor-layout">
 <div class="panel-card"><div class="panel-card-title"><h3><span>01</span>快速提问</h3><small>PROMPT_QUICK_ASK</small></div><p class="helper">点击「快速提问」直接发送这段话，保留输入框草稿。普通提问只用你输入的问题。</p><textarea id="quickText" rows="4" aria-label="快速提问提示词"></textarea></div>
 <div class="panel-card"><div class="panel-card-title"><h3><span>02</span>目标词与原句</h3><small>PROMPT_TARGET_EXTRACT</small></div><p class="helper">仅用于内置词句字段。返回格式由插件自动生成，自定义 AI 要求在制卡设置中填写。</p><textarea id="instruction" rows="7" aria-label="目标词与原句识别规则"></textarea></div>
-<div class="panel-card muted"><div class="panel-card-title"><h3><span>03</span>格式约定</h3></div><p class="helper">JSON 返回要求由插件自动附加，不需要手写。请保留内置词句规则中的识别要求；自定义字段只描述需要生成的内容、语言和长度。</p></div>
+<div class="panel-card muted"><div class="panel-card-title"><h3><span>03</span>格式约定</h3></div><p class="helper">素材边界、Markdown 和 JSON 返回要求由插件自动附加，不需要手写。提问会带上当前已填草稿字段；填充会带上参考文字和待填字段说明。请保留内置词句规则中的识别要求；自定义字段只描述需要生成的内容、语言和长度。</p></div>
 </div>
 <div class="settings-footer"><span class="spacer"></span><button id="savePrompts" class="primary">保存提示词</button></div>
 </section>
@@ -270,7 +275,7 @@ dialog{border:2px solid var(--rule);border-radius:2px;max-height:90vh;overflow:a
       if (el('persist').dataset.previous!==undefined) el('persist').checked=el('persist').dataset.previous==='true';
     }
     el('settings').disabled = false;
-    el('controls').disabled = false;
+    if (busy) endBusy();
     if (el('hint').textContent === '正在读取字段…') el('hint').textContent = message;
     say(message);
     el('notice').textContent = message;
@@ -386,6 +391,7 @@ dialog{border:2px solid var(--rule);border-radius:2px;max-height:90vh;overflow:a
     el('output').replaceChildren();
   }
   function image(data) {
+    el('fillNotice').hidden = true;
     el('size').textContent=data?data.width+' × '+data.height+' PX':'';
     resetChat();
     attempted.clear();
@@ -425,7 +431,7 @@ dialog{border:2px solid var(--rule);border-radius:2px;max-height:90vh;overflow:a
             Math.round(source.height*clamp((e.clientY-r.top)/r.height))];
   }
   canvas.onpointerdown = e => {
-    if (e.button !== 0 || active || el('controls').disabled || !source?.ready) return;
+    if (e.button !== 0 || active || busy || filling || !source?.ready) return;
     canvas.setPointerCapture(e.pointerId);
     active = {tool,points:[point(e)],id:e.pointerId};
   };
@@ -452,14 +458,41 @@ dialog{border:2px solid var(--rule);border-radius:2px;max-height:90vh;overflow:a
   el('clear').onclick = () => { marks = []; redraw() };
   el('export').onclick = () => request('export',payload(),r => say(r.saved ? '已保存 PNG' : '已取消另存'));
   let activeFirst, namesForPlan=[], plan=null, expanded=false, order=[], names=[];
-  let filling=false;
+  let filling=false, busy=false, draftSortable=null;
+  const busyLocks=new Map(), fillLocks=new Map();
   const inputs=new Map(), attempted=new Set();
   const isAI=row=>['ai','text','context'].includes(row.source);
   const values=()=>Object.fromEntries([...inputs].map(([name,box])=>[name,box.value.trim()]).filter(([,value])=>value));
+  function lockNode(node, store){
+    if(document.activeElement===node) node.blur();
+    if(!store.has(node)) store.set(node,node.disabled);
+    node.disabled=true;
+  }
+  function unlockNodes(store){for(const [node,state] of store) node.disabled=state; store.clear()}
+  function setStageLock(){
+    const locked=filling||busy;
+    el('stage').style.pointerEvents=locked?'none':'';
+    if(draftSortable) draftSortable.option('disabled',locked);
+  }
+  function beginBusy(){
+    if(filling || busy) return;
+    busy=true;
+    for(const node of el('controls').querySelectorAll('button,input,select,textarea')) lockNode(node,busyLocks);
+    setStageLock();
+  }
+  function endBusy(){
+    busy=false;
+    unlockNodes(busyLocks);
+    if(!filling && !busy) for(const box of inputs.values()) box.disabled=false;
+    setStageLock();
+    refresh();
+  }
 
   function refresh(){
-    el('btn-save').disabled=filling || !plan || !source?.ready;
-    el('extract').disabled=filling || !plan || !source?.ready || !plan.mapping.some(r=>isAI(r) && !inputs.get(r.name).value.trim());
+    const saveDisabled=busy || filling || !plan || !source?.ready;
+    if(el('btn-save').disabled!==saveDisabled) el('btn-save').disabled=saveDisabled;
+    const extractDisabled=busy || filling || !plan || !source?.ready || !plan.mapping.some(r=>isAI(r) && !inputs.get(r.name).value.trim());
+    if(el('extract').disabled!==extractDisabled) el('extract').disabled=extractDisabled;
   }
   function fold(){
     const rows=[...el('draft').children];
@@ -486,18 +519,21 @@ dialog{border:2px solid var(--rule);border-radius:2px;max-height:90vh;overflow:a
       line.className='entry'; line.dataset.name=row.name;
       grip.className='handle'; grip.textContent='⠿'; grip.title='拖动排序'; title.textContent=row.name;
       const box=document.createElement('textarea'); box.rows=1; box.setAttribute('aria-label',row.name);
-      box.placeholder=labels[row.source]; box.value=old.get(row.name)?.value || ''; box.oninput=refresh;
+      box.dataset.source=row.source;
+      box.placeholder=labels[row.source]; box.value=old.get(row.name)?.value || '';
+      box.oninput=e=>{if(!e.isComposing) refresh()};
+      box.oncompositionend=refresh;
       inputs.set(row.name,box); line.append(grip,title,box); el('draft').append(line);
     }
     el('cardsLabel').textContent='制卡设置'; fold(); refresh();
   }
-  new Sortable(el('draft'),{handle:'.handle',animation:100,filter:()=>filling || el('controls').disabled,onEnd(){
-    if(!plan || el('controls').disabled) return;
+  draftSortable=new Sortable(el('draft'),{handle:'.handle',filter:'textarea, input, select, button',preventOnFilter:false,animation:100,onEnd(){
+    if(!plan || filling || busy) return;
     const map=new Map(plan.mapping.map(r=>[r.name,r]));
     const mapping=[...[...el('draft').children].map(line=>map.get(line.dataset.name)),...plan.mapping.filter(r=>!inputs.has(r.name))];
     const next={...plan,mapping};
-    el('controls').disabled=true;
-    request('config',next,()=>{plan=next; order=mapping; fold(); el('controls').disabled=false});
+    beginBusy();
+    request('config',next,()=>{plan=next; order=mapping; fold(); endBusy()});
   }});
   el('promptCancel').onclick=()=>el('promptEditor').close();
   function fields(initial=false){
@@ -527,19 +563,24 @@ dialog{border:2px solid var(--rule);border-radius:2px;max-height:90vh;overflow:a
           const dialog=el('promptEditor'), input=el('promptText');
           el('promptField').textContent=name+' · 自定义 AI';
           input.value=row.prompt;
-          input.oninput=()=>{el('promptApply').disabled=!input.value.trim()};
-          input.oninput();
+          const syncPromptApply=()=>{
+            const disabled=!input.value.trim();
+            if(el('promptApply').disabled!==disabled) el('promptApply').disabled=disabled;
+          };
+          input.oninput=e=>{if(!e.isComposing) syncPromptApply()};
+          input.oncompositionend=syncPromptApply;
+          syncPromptApply();
           el('promptApply').onclick=()=>{
             row.prompt=input.value.trim();updateEdit();dialog.close();
             el('notice').textContent='请点击「保存设置」应用修改。';
           };
-          dialog.showModal();input.focus();
+          dialog.showModal();requestAnimationFrame(()=>input.focus());
         };
         updateEdit();
         line.append(title,select,edit);el('dest').append(line);
       }
       el('btn-config').disabled=false;
-      if(initial && result.saved && el('deck').value){activate({model,deck:el('deck').value,mapping:order.map(r=>({...r}))});say('')}
+      if(initial && result.saved && el('deck').value && !filling && !busy){activate({model,deck:el('deck').value,mapping:order.map(r=>({...r}))});say('')}
       else if(!plan) say('请确认并保存制卡设置。');
     });
   }
@@ -550,9 +591,9 @@ dialog{border:2px solid var(--rule);border-radius:2px;max-height:90vh;overflow:a
   el('model').onchange=()=>fields();
   el('btn-config').onclick=()=>{
     const data={deck:el('deck').value,model:el('model').value,mapping:order.map(r=>({...r,prompt:r.source==='ai'?r.prompt.trim():''}))};
-    el('settings').disabled=el('controls').disabled=true;
+    el('settings').disabled=true;beginBusy();
     request('config',data,()=>{
-      el('settings').disabled=el('controls').disabled=false;
+      el('settings').disabled=false;endBusy();
       activate(data);el('panel').close();say('设置已保存。');
     });
   };
@@ -567,10 +608,9 @@ dialog{border:2px solid var(--rule);border-radius:2px;max-height:90vh;overflow:a
   el('capture').onclick = () => request('capture',{mode:el('mode').value},()=>{});
   el('listen').onchange = () => request('listen',{enabled:el('listen').checked},()=>say(el('listen').checked ? '监听中 · 仅接收新图片' : '监听已暂停'));
   el('btn-remove').onclick = () => {
-    el('controls').disabled = true;
+    beginBusy();
     request('remove',{},()=>{
-      el('controls').disabled = false;
-      refresh();
+      endBusy();
       say('已丢弃当前截图和草稿');
     });
   };
@@ -751,7 +791,10 @@ dialog{border:2px solid var(--rule);border-radius:2px;max-height:90vh;overflow:a
   }
   el('logs').onclick = openHistory;
   const preset=key=>inputs.get(plan?.mapping.find(r=>r.source===key)?.name)?.value.trim() || '';
-  const question = (quick=false)=>({kind:'ask',quick,question:quick?quickText:val('question'),word:preset('text'),sentence:preset('context'),attach:el('attach').checked,history:conversation.slice()});
+  const question = (quick=false)=>{
+    const fields=Object.fromEntries([...inputs].map(([name,box])=>[name,box.value.trim()]).filter(([,value])=>value));
+    return {kind:'ask',quick,question:quick?quickText:val('question'),fields,attach:el('attach').checked,history:conversation.slice()};
+  };
   const md = window.markdownit?.({html:false,breaks:true,linkify:false});
   if (md) md.disable(['image','link','autolink']);
   function turn(role,text,format) {
@@ -765,39 +808,72 @@ dialog{border:2px solid var(--rule);border-radius:2px;max-height:90vh;overflow:a
     return row;
   }
   const editedDuringFill=new Set();
+  let questionEditedDuringFill=false, activeRequestKind='';
   el('draft').addEventListener('input',event=>{
     if(filling) editedDuringFill.add(event.target);
   });
-  function beginFill(){
-    filling=true;
-    editedDuringFill.clear();
+  const noticeState=(existing=[])=>({existing:new Set(existing),edited:new Set(),cleared:new Set()});
+  function noticeLines(note,stopped=false){
+    const lines=[];
+    const existing=[...note.existing], edited=[...note.edited], cleared=[...note.cleared];
+    const names=items=>items.map(name=>'「'+name+'」').join('');
+    if(existing.length) lines.push('因为已有内容，无法在'+names(existing)+'字段自动生成，否则会覆盖原有内容。');
+    if(edited.length) lines.push('等待回复期间'+names(edited)+'字段已有手动输入，已保留，未自动填入。');
+    if(cleared.length) lines.push('等待回复期间'+names(cleared)+'字段已手动清空，已保持为空。');
+    if(stopped) lines.push('等待回复期间检测到草稿修改，已停在草稿页，请确认后点击「写入 Anki」。');
+    return lines.join('\n');
+  }
+  function showFillNotice(note,stopped=false){
+    const message=noticeLines(note,stopped);
+    if(!message) return '';
+    el('fillNoticeTitle').textContent=note.existing.size?'已有内容，未自动生成':stopped?'已停在草稿页':'已保留手动修改';
+    el('fillNoticeText').textContent=message;
+    el('fillNotice').hidden=false;
+    return message;
+  }
+  function addNotice(note,kind,name,outcome,result){
+    if(note[kind].has(name)) return;
+    note[kind].add(name);
+    if(result?.outcomes) result.outcomes.push(name+' · '+outcome);
+  }
+  el('fillNoticeClose').onclick=()=>{el('fillNotice').hidden=true};
+  const fillEditable=node=>node.id==='question'||node.id==='attach'||node.id==='more'||node.id==='expandChat'||['zoomOut','zoomIn','zoomFit'].includes(node.id)||(el('draft').contains(node)&&node.dataset.source==='manual');
+  function beginFill(kind){
+    if(busy) return false;
+    filling=true;activeRequestKind=kind;
+    editedDuringFill.clear();questionEditedDuringFill=false;
+    el('fillNotice').hidden=true;
     for(const node of el('controls').querySelectorAll('button,input,select,textarea')){
-      if(node.disabled || node.id==='more' || el('draft').contains(node)) continue;
-      node.dataset.fillLock='1';node.disabled=true;
+      if(!fillEditable(node)) lockNode(node,fillLocks);
     }
-    el('stage').style.pointerEvents='none';
-    refresh();
+    setStageLock();refresh();
+    return true;
   }
   function endFill(){
-    filling=false;
-    for(const node of document.querySelectorAll('[data-fill-lock]')){
-      delete node.dataset.fillLock;node.disabled=false;
-    }
-    el('stage').style.pointerEvents='';
-    refresh();
+    filling=false;activeRequestKind='';
+    unlockNodes(fillLocks);
+    if(!filling && !busy) for(const box of inputs.values()) box.disabled=false;
+    setStageLock();refresh();
   }
   function ai(kind,auto=false,quick=false) {
-    if(filling)return;
+    if(filling || busy)return;
     const ask = kind==='ask';
     if (( !ask || el('attach').checked ) && !source?.ready) return error('请先添加截图，纯文字提问可取消附图。');
     if (ask && !(quick?quickText:val('question'))) return error(quick?'请先在提示词中填写快速提问。':'请输入问题。');
     const snapshot=plan, photo=source;
     const identity=row=>JSON.stringify([plan.model,row.name,row.source,row.prompt]);
+    const protectedRows=ask?[]:plan.mapping.filter(row=>isAI(row)&&inputs.get(row.name)?.value.trim());
     const missing=ask?[]:plan.mapping.filter(row=>isAI(row) && !inputs.get(row.name).value.trim() && (!auto || !attempted.has(identity(row))));
-    if(!ask && !missing.length) return auto?write():say('没有需要填充的字段。');
+    if(!ask && !missing.length){
+      const note=noticeState(protectedRows.map(row=>row.name));
+      if(protectedRows.length){showFillNotice(note);say('已有内容，未自动生成。')}
+      else if(!auto) say('没有需要填充的字段。');
+      if(auto) write();
+      return;
+    }
     const keys=Object.fromEntries(missing.map(row=>[row.name,'f'+namesForPlan.indexOf(row.name)]));
     const data=ask?question(quick):{kind,auto,...plan,keys,values:values()};
-    beginFill();
+    if(!beginFill(kind)) return;
     say('等待模型回复…');
     request('ai',{...data,...payload()},r=>{
       if (ask) {
@@ -806,44 +882,69 @@ dialog{border:2px solid var(--rule);border-radius:2px;max-height:90vh;overflow:a
         const answer=turn('AI',r.reply,true);
         out.append(turn('我',data.question,true),answer);
         out.scrollTop=answer.offsetTop;
-        if (!quick) { clearQuestion(); el('question').focus(); }
+        const keepFocusInDraft=el('draft').contains(document.activeElement);
+        if (!quick && !questionEditedDuringFill) clearQuestion();
+        if (!quick && !keepFocusInDraft) el('question').focus();
         say('已完成 '+conversation.length/2+' 轮对话 · 提问附带已填词句和本图文字对话，换图后重置。');
         return;
       }
       if(snapshot!==plan || source!==photo) return;
       const failures=[];
+      const note=noticeState();
+      r.outcomes ||= [];
       if(r.error){
         if(!r.unconfigured) for(const row of missing) attempted.add(identity(row));
         failures.push([missing[0].name,r.error]);
-      }else r.outcomes=[];
-      const reasons=new Map([['unclear_instruction','生成要求不明确，请编辑提示词'],['not_found','未找到'],['unclear','看不清'],['unsupported','无法处理']]);
-      if(!r.error) for(const row of missing){
-        attempted.add(identity(row));
-        const box=inputs.get(row.name), item=r.fields?.[keys[row.name]];
-        if(editedDuringFill.has(box) || box.value.trim()){r.outcomes.push(row.name+' · 保留手改');continue}
-        const value=typeof item?.value==='string'?item.value.trim():'';
-        const valid=item && typeof item==='object' && Object.keys(item).length===1;
-        if(valid && value && !('reason' in item)){box.value=value;r.outcomes.push('✓ '+row.name+' · 已生成');continue}
-        let detail='返回格式不正确';
-        if(item===undefined) detail='模型遗漏了此字段';
-        else if(valid && typeof item?.reason==='string') detail=reasons.get(item.reason) || '未知错误码';
-        else if(valid && typeof item?.value==='string') detail='模型返回了空文字';
-        r.outcomes.push('× '+row.name+' · '+(r.error||detail));
-        failures.push([row.name,r.error || detail]);
+      }else{
+        for(const row of protectedRows){
+          const box=inputs.get(row.name);
+          if(!box) continue;
+          if(editedDuringFill.has(box)){
+            attempted.add(identity(row));
+            if(box.value.trim()) addNotice(note,'edited',row.name,'等待期间已手改，保留现有内容',r);
+            else addNotice(note,'cleared',row.name,'等待期间已清空，保持为空',r);
+          }else if(box.value.trim()) addNotice(note,'existing',row.name,'已有内容，未自动生成',r);
+          else addNotice(note,'cleared',row.name,'当前为空，未自动生成',r);
+        }
+        const reasons=new Map([['unclear_instruction','生成要求不明确，请编辑提示词'],['not_found','未找到'],['unclear','看不清'],['unsupported','无法处理']]);
+        for(const row of missing){
+          attempted.add(identity(row));
+          const box=inputs.get(row.name), item=r.fields?.[keys[row.name]];
+          if(!box) continue;
+          if(editedDuringFill.has(box) || box.value.trim()){
+            if(!box.value.trim()) addNotice(note,'cleared',row.name,'等待期间已清空，保持为空',r);
+            else if(editedDuringFill.has(box)) addNotice(note,'edited',row.name,'等待期间已手改，保留现有内容',r);
+            else addNotice(note,'existing',row.name,'已有内容，未自动生成',r);
+            continue;
+          }
+          const value=typeof item?.value==='string'?item.value.trim():'';
+          const valid=item && typeof item==='object' && Object.keys(item).length===1;
+          if(valid && value && !('reason' in item)){box.value=value;r.outcomes.push('✓ '+row.name+' · 已生成');continue}
+          let detail='返回格式不正确';
+          if(item===undefined) detail='模型遗漏了此字段';
+          else if(valid && typeof item?.reason==='string') detail=reasons.get(item.reason) || '未知错误码';
+          else if(valid && typeof item?.value==='string') detail='模型返回了空文字';
+          r.outcomes.push('× '+row.name+' · '+(r.error||detail));
+          failures.push([row.name,r.error || detail]);
+        }
       }
       refresh();
+      const hasNotice=note.existing.size||note.edited.size||note.cleared.size;
+      const stopped=auto && editedDuringFill.size>0;
       if(!failures.length){
-        if(auto && !editedDuringFill.size)write();
-        else say(editedDuringFill.size?'已保留手动修改，请确认后写入。':'已填充，可编辑后写入。');
+        if(hasNotice || stopped) showFillNotice(note,stopped);
+        if(auto && !stopped){write();return}
+        say(stopped?'已保留手动修改，请确认后写入。':hasNotice?'已保留已有内容，可编辑后写入。':'已填充，可编辑后写入。');
         return;
       }
       const message=r.error || failures.map(([name,reason])=>name+' · '+reason).join('\n');
       r.reason=message;
       say(message+(r.unconfigured?'':' · 详见日志'));
       const edit=()=>reveal(failures[0][0]);
-      if(!auto){edit();return}
+      if(!auto){if(hasNotice) showFillNotice(note);edit();return}
       el('failureTitle').textContent=r.error || failures.length===missing.length?'AI 未能填充字段':'部分内容未生成';
-      el('why').textContent=message+'\n\n已保留其他内容。直接保存会将缺失项留空。';
+      const extra=noticeLines(note,stopped);
+      el('why').textContent=message+(extra?'\n\n'+extra:'')+'\n\n已保留其他内容。直接保存会将缺失项留空。';
       el('editDraft').onclick=()=>{el('failure').close();edit()};
       el('saveAnyway').onclick=()=>{el('failure').close();if(source===photo && snapshot===plan)write()};
       el('failure').showModal();
@@ -856,6 +957,7 @@ dialog{border:2px solid var(--rule);border-radius:2px;max-height:90vh;overflow:a
   input.oninput = () => {
     input.style.height='auto';
     input.style.height=(input.scrollHeight + input.offsetHeight - input.clientHeight)+'px';
+    if(filling && activeRequestKind==='ask') questionEditedDuringFill=true;
   };
   input.onkeydown = event => {
     if (event.key !== 'Enter' || event.isComposing || event.keyCode === 229) return;
@@ -864,23 +966,28 @@ dialog{border:2px solid var(--rule);border-radius:2px;max-height:90vh;overflow:a
     if (event.altKey) {
       input.setRangeText('\n', input.selectionStart, input.selectionEnd, 'end');
       input.oninput();
-    } else if (!event.repeat && !event.ctrlKey && !event.metaKey) el('ask').click();
+    } else if (!event.repeat && !event.ctrlKey && !event.metaKey && !filling && !busy) el('ask').click();
   };
   el('extract').onclick = ()=>ai('extract');
   el('btn-save').onclick=()=>ai('extract',true);
   function write(){
+    if(filling || busy)return;
     if(!source?.ready || !plan)return say('请先截图并保存设置。');
     const first=activeFirst;
     if(inputs.has(first) && !inputs.get(first).value.trim()){
       say('首字段「'+first+'」不能为空。');reveal(first);return;
     }
-    el('controls').disabled=true;say('正在写入…');
+    beginBusy();say('正在写入…');
     request('save',{...plan,...payload(),values:values()},()=>{});
   }
   window.finishWrite = (ok,message) => {
-    el('controls').disabled = false;
+    endBusy();
+    const pendingQuestion=el('question').value;
     say(message);
-    if (ok) image(null);
+    if (ok){
+      image(null);
+      if(pendingQuestion){el('question').value=pendingQuestion;el('question').oninput()}
+    }
     else if (activeFirst && message.includes('「'+activeFirst+'」')) reveal(activeFirst);
   };
   function connect() {
