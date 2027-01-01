@@ -1006,6 +1006,26 @@ dialog{border:2px solid var(--rule);border-radius:2px;max-height:90vh;overflow:a
     }
     ready();
   }
+  window.__snapsenseTest = {
+    state: () => ({
+      filling,
+      busy,
+      activeRequestKind,
+      sortableDisabled: Boolean(draftSortable?.option('disabled')),
+      controlsDisabled: el('controls').disabled,
+      plan,
+      draft: Object.fromEntries([...inputs].map(([name, box]) => [name, {
+        value: box.value,
+        disabled: box.disabled,
+        source: box.dataset.source || '',
+      }])),
+      conversation: conversation.slice(),
+      logsCount: logs.length,
+      status: el('status').textContent,
+      fillNoticeHidden: el('fillNotice').hidden,
+      fillNoticeText: el('fillNoticeText').textContent,
+    }),
+  };
   el('retry').onclick = connect;
   connect();
 })();

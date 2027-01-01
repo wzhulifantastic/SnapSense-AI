@@ -8,7 +8,6 @@ import os
 import re
 from pathlib import Path
 from urllib.parse import urlsplit
-from aqt.qt import QBuffer, QIODevice
 
 
 USER_FILES = Path(__file__).parent / 'user_files'
@@ -210,18 +209,23 @@ def run(settings, kind, text, image, history=(), archive=False):
             content = text
             if image is not None:
                 result['stage'] = 'image'
-                buf = QBuffer()
-                buf.open(QIODevice.OpenModeFlag.WriteOnly)
-                if not image.save(buf,'PNG'):
-                    raise ValueError('图片编码失败')
-                result['image'] = f'{image.width()} × {image.height()} PNG'
-                png = bytes(buf.data())
+                if isinstance(image, (bytes, bytearray)):
+                    png = bytes(image)
+                    result['image'] = f'{len(png)} B PNG'
+                else:
+                    from aqt.qt import QBuffer, QIODevice
+                    buf = QBuffer()
+                    buf.open(QIODevice.OpenModeFlag.WriteOnly)
+                    if not image.save(buf,'PNG'):
+                        raise ValueError('图片编码失败')
+                    result['image'] = f'{image.width()} × {image.height()} PNG'
+                    png = bytes(buf.data())
+                    thumb = image.scaledToWidth(360) if image.width() > 360 else image
+                    preview = QBuffer()
+                    preview.open(QIODevice.OpenModeFlag.WriteOnly)
+                    if thumb.save(preview, 'JPEG', 72):
+                        result['thumbnail'] = base64.b64encode(bytes(preview.data())).decode('ascii')
                 result['imageId'] = sha256(png).hexdigest()[:16]
-                thumb = image.scaledToWidth(360) if image.width() > 360 else image
-                preview = QBuffer()
-                preview.open(QIODevice.OpenModeFlag.WriteOnly)
-                if thumb.save(preview, 'JPEG', 72):
-                    result['thumbnail'] = base64.b64encode(bytes(preview.data())).decode('ascii')
                 if archive:
                     archive_png(png, result)
                 encoded = base64.b64encode(png).decode('ascii')

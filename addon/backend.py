@@ -1,5 +1,8 @@
 """Create new notes through the active Anki collection."""
-from aqt import mw
+try:
+    from aqt import mw
+except ImportError:
+    mw = None
 PACKAGE = __name__.split(".")[0]
 from html import escape
 from datetime import datetime
