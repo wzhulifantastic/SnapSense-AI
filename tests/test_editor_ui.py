@@ -4,7 +4,9 @@ from pathlib import Path
 from string import Template
 
 import pytest
-from playwright.sync_api import sync_playwright
+
+playwright_sync = pytest.importorskip('playwright.sync_api')
+sync_playwright = playwright_sync.sync_playwright
 
 ADDON = Path(__file__).resolve().parent.parent / 'addon'
 TINY_PNG_DATA_URL = (

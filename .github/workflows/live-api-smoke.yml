@@ -30,4 +30,4 @@ jobs:
           SNAPSENSE_TEST_BASE_URL: ${{ secrets.SNAPSENSE_TEST_BASE_URL }}
           SNAPSENSE_TEST_MODEL: ${{ secrets.SNAPSENSE_TEST_MODEL }}
           SNAPSENSE_TEST_API_KEY: ${{ secrets.SNAPSENSE_TEST_API_KEY }}
-        run: pytest -v -k test_optional_live_api_smoke
+        run: pytest -v tests/test_vision_and_history.py::test_optional_live_api_smoke
