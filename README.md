@@ -6,6 +6,8 @@
 
 [AnkiWeb](https://ankiweb.net/shared/info/1513627628) · 安装代码 `1513627628` · [下载安装包](https://github.com/wzhulifantastic/SnapSense-AI/releases/latest) · [反馈问题](https://github.com/wzhulifantastic/SnapSense-AI/issues)
 
+![SnapSense AI 界面预览](docs/preview.png)
+
 ## 安装
 
 适用于 Windows 桌面版 Anki（Qt 6）。
